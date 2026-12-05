@@ -1,0 +1,2054 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+@font-face{font-family:"Yatra Body";src:url(fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:"Yatra Body";src:url(fonts/Inter-Medium.otf);font-weight:500 600}
+@font-face{font-family:"Yatra Body";src:url(fonts/Inter-Bold.otf);font-weight:700 900}
+@font-face{font-family:"Yatra Display";src:url(fonts/InterDisplay-Bold.otf);font-weight:400 700}
+@font-face{font-family:"Yatra Display";src:url(fonts/InterDisplay-ExtraBold.otf);font-weight:800 900}
+@font-face{font-family:"Yatra Mono";src:url(fonts/Mono-Bold.ttf)}
+body{margin:0}img{max-width:100%}
+</style><title>Yatra Trip Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: phone app shell — sticky top bar, scrolling view, fixed bottom tab bar; ticket-stub city cards */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --surface2:#e6eeec; --ink:#14302c; --muted:#5b726e;
+  --line:#d3dfdc; --teal:#0d6b5f; --teal-ink:#ffffff; --marigold:#f2a516; --marigold-ink:#3a2500;
+  --plum:#7a4f9a; --sky:#2f7fbf; --paper:#fbfcfa; --dot:#d4dfdc;
+  --f-hand:"Kalam","Yatra Body","Segoe Print","Comic Sans MS",system-ui,sans-serif;
+  --vermilion:#d4462b; --chip:#e9f2ef; --shadow:0 1px 2px rgba(20,48,44,.08),0 4px 14px rgba(20,48,44,.06);
+  --f-display:"Baloo 2","Yatra Display","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Mukta","Yatra Body","Segoe UI",Roboto,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Yatra Mono",ui-monospace,Menlo,Consolas,monospace;
+  --navh:64px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1615; --surface:#13211f; --surface2:#1a2c29; --ink:#e4efec; --muted:#93aaa5;
+  --line:#25403b; --teal:#3fbfad; --teal-ink:#06201c; --marigold:#f6b73c; --marigold-ink:#2a1a00;
+  --plum:#c7a2e6; --sky:#7cc0f0; --paper:#111d1b; --dot:#29403b;
+  --vermilion:#f07257; --chip:#1b302c; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1615; --surface:#13211f; --surface2:#1a2c29; --ink:#e4efec; --muted:#93aaa5;
+  --line:#25403b; --teal:#3fbfad; --teal-ink:#06201c; --marigold:#f6b73c; --marigold-ink:#2a1a00;
+  --plum:#c7a2e6; --sky:#7cc0f0; --paper:#111d1b; --dot:#29403b;
+  --vermilion:#f07257; --chip:#1b302c; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--teal)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+.app{max-width:620px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom,0px))}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--teal);color:var(--teal-ink);
+  display:flex;align-items:center;gap:8px;padding-block:10px}
+.top h1{font-size:1.25rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:inherit;
+  display:grid;place-items:center;font-size:1.2rem;flex:none}
+.iconbtn[hidden]{display:none}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:.82rem;color:var(--muted);padding-block:10px 0}
+.crumbs a{color:var(--teal);text-decoration:none;font-weight:500}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.nav-in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:var(--navh)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;
+  color:var(--muted);font-size:.72rem;font-weight:500;position:relative}
+.nav a .e{font-size:1.35rem;line-height:1;transition:transform .15s}
+.nav a.on{color:var(--teal);font-weight:700}
+.nav a.on .e{transform:translateY(-2px) scale(1.12)}
+.nav a.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--marigold)}
+
+/* generic */
+.section{display:flex;flex-direction:column;gap:12px;padding-block:18px 4px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec-h h2{font-size:1.3rem}
+.sec-h a,.link{color:var(--teal);font-weight:700;text-decoration:none;font-size:.9rem;background:none;border:0;padding:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:520px){.grid3w{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+
+/* search pill */
+.searchpill{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);
+  border-radius:14px;padding:12px 14px;color:var(--muted);text-align:left;box-shadow:var(--shadow)}
+
+/* hero */
+.hero{background:var(--teal);color:var(--teal-ink);padding-block:6px 22px;position:relative;overflow:hidden}
+.hero h2{font-size:1.9rem;font-weight:800}
+.hero p{margin:4px 0 14px;opacity:.9}
+.hero .stamp{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:2px;font-size:3.4rem;transform:rotate(8deg);opacity:.9}
+
+/* tiles */
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;
+  text-decoration:none;color:inherit;min-width:0;text-align:left}
+.tile .e{font-size:1.8rem;line-height:1.1}
+.tile b{font-family:var(--f-display);font-size:1.05rem}
+.tile span{font-size:.8rem;color:var(--muted)}
+.tile.accent{background:var(--marigold);color:var(--marigold-ink);border-color:var(--marigold)}
+.tile.accent span{color:var(--marigold-ink);opacity:.8}
+
+/* list rows */
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:inherit;border-top:1px solid var(--line);min-width:0}
+.row:first-child{border-top:0}
+.list:empty{display:none}
+.row .e{width:44px;height:44px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:1.5rem;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .go{color:var(--muted);font-size:1.1rem}
+.ut{font-family:var(--f-mono);font-size:.62rem;font-weight:700;background:var(--marigold);color:var(--marigold-ink);border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:2px}
+
+/* detail facts */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.fact small{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.fact div{font-weight:700;overflow-wrap:anywhere}
+.fact.wide{grid-column:1/-1}
+
+/* ticket-stub city card */
+.ticket{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.stub{width:76px;flex:none;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-right:2px dashed var(--line);padding:10px 4px;position:relative}
+.stub .e{font-size:1.9rem}
+.stub .code{font-family:var(--f-mono);font-weight:700;font-size:.8rem;letter-spacing:.06em;color:var(--teal)}
+.stub .code.none{color:var(--muted);font-size:.62rem;font-weight:500;text-align:center}
+.tbody{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.thead{display:flex;align-items:flex-start;gap:8px}
+.thead h3{font-size:1.15rem;flex:1;min-width:0}
+.star{border:0;background:none;font-size:1.3rem;padding:0 2px;line-height:1;filter:grayscale(1);opacity:.55}
+.star.on{filter:none;opacity:1}
+.sights{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.93rem}
+.sights li::before{content:"📍 ";font-size:.8rem}
+.tip{font-size:.85rem;background:var(--chip);border-radius:10px;padding:6px 10px}
+
+/* planner */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.85rem;min-width:0}
+label.f select,label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-weight:500;font-size:1rem;width:100%;min-width:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:700;font-size:.88rem}
+.seg button.on{background:var(--surface);box-shadow:var(--shadow);color:var(--teal)}
+.total{background:var(--teal);color:var(--teal-ink);border-radius:14px;padding:14px 16px}
+.total .big{font-family:var(--f-display);font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:8px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--marigold)}
+.bar .track{background:var(--surface2);border-radius:5px;overflow:hidden}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--marigold);color:var(--marigold-ink);
+  display:grid;place-items:center;font-family:var(--f-display);font-weight:800}
+.steps b{display:block}
+.check{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.97rem}
+.check:first-of-type{border-top:0}
+.check input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--teal);transition:width .25s}
+
+/* search overlay */
+.overlay{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ov-top{display:flex;gap:8px;align-items:center;padding-block:10px;max-width:620px;width:100%;margin:0 auto}
+.ov-top input{flex:1;min-width:0;border:2px solid var(--teal);background:var(--surface);border-radius:12px;padding:10px 14px;font-size:1rem}
+.ov-top .iconbtn{background:var(--surface2);color:var(--ink)}
+.ov-body{flex:1;overflow-y:auto;max-width:620px;width:100%;margin:0 auto;padding-bottom:20px}
+.grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .e{font-size:3rem}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 18px;font-weight:500;font-size:.9rem;white-space:nowrap}
+.fab{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--marigold);color:var(--marigold-ink);border-radius:999px;padding:10px 18px;font-weight:700}
+/* trip-type grid */
+.typegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.typebtn{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:10px 4px;text-decoration:none;color:inherit;font-size:.78rem;font-weight:700;text-align:center;min-width:0}
+.typebtn .e{font-size:1.6rem;line-height:1.1}
+.typebtn small{font-weight:500;color:var(--muted);font-size:.7rem}
+a.tag{text-decoration:none;color:inherit}
+/* horizontal trip cards */
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
+.hscroll::-webkit-scrollbar{display:none}
+.tripcard{flex:none;width:200px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;
+  text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.tripcard .e{font-size:1.8rem;line-height:1.1}
+.tripcard b{font-family:var(--f-display);font-size:1.05rem;line-height:1.2}
+.tripcard span{font-size:.8rem;color:var(--muted)}
+.daybadge{font-family:var(--f-mono);font-size:.7rem;font-weight:700;background:var(--marigold);color:var(--marigold-ink);border-radius:6px;padding:2px 6px;align-self:flex-start}
+/* itinerary timeline */
+.timeline{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.timeline li{display:grid;grid-template-columns:52px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.timeline li::after{content:"";position:absolute;left:25px;top:40px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline .dn{width:52px;height:40px;border-radius:12px;background:var(--teal);color:var(--teal-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.timeline .dn small{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;opacity:.85}
+.timeline .dn b{font-family:var(--f-display);font-size:1.1rem}
+.timeline .dt{min-width:0;padding-top:2px}
+.timeline .dt a{font-weight:700;color:var(--teal);text-decoration:none}
+.timeline .dt p{margin:2px 0 0;font-size:.93rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none}
+/* festivals */
+.fest{display:grid;grid-template-columns:48px 1fr;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit}
+.fest .e{font-size:1.8rem;width:48px;height:48px;border-radius:12px;background:var(--surface2);display:grid;place-items:center}
+.fest b{font-family:var(--f-display);font-size:1.05rem;display:block;line-height:1.2}
+.fest .when{font-family:var(--f-mono);font-size:.72rem;font-weight:700;color:var(--vermilion)}
+.fest .where{font-size:.85rem;color:var(--muted)}
+.fest p{margin:2px 0 0;font-size:.88rem}
+/* getting there */
+.reach{display:flex;flex-direction:column;gap:8px}
+.reach .line{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:.93rem;align-items:start}
+.reach .line b{font-variant-numeric:tabular-nums}
+.fromrow{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem}
+.fromrow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:500}
+.note{font-size:.78rem;color:var(--muted);margin:0}
+/* links */
+.linkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.extlink{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;color:var(--teal);text-decoration:none;font-weight:700;font-size:.88rem;min-width:0;overflow-wrap:anywhere}
+.tbody .extlink{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:.82rem;background:var(--chip);border-color:transparent}
+/* safety */
+.contacts{display:flex;flex-direction:column;gap:2px}
+.contact{display:grid;grid-template-columns:26px 64px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.contact:first-child{border-top:0}
+.contact .num{font-family:var(--f-mono);font-weight:700;color:var(--vermilion);text-decoration:none;font-size:.95rem}
+.safety .contact{grid-template-columns:26px 1fr}
+.safety .contact .muted{grid-column:2}
+.permitnote{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:var(--chip);border:1px solid var(--marigold);border-radius:14px;
+  padding:10px 12px;text-decoration:none;color:inherit}
+.permitnote .e{font-size:1.4rem}.permitnote b{display:block}.permitnote .go{color:var(--muted)}
+.permit{gap:8px}.permit h3{font-size:1.1rem}.permit h3 a{color:inherit;text-decoration:none}
+.ptag{font-size:.72rem;font-weight:700;background:var(--marigold);color:var(--marigold-ink);border-radius:999px;padding:2px 10px;white-space:nowrap;text-align:center}
+.ptag.ok{background:var(--surface2);color:var(--teal)}
+/* long weekends */
+.lw{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.lw.past{opacity:.6}
+.lw-h{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
+.lw-h .e{font-size:1.8rem}.lw-h b{font-family:var(--f-display);font-size:1.1rem;display:block;line-height:1.2}
+.lw-n{display:flex;flex-direction:column;align-items:center;background:var(--teal);color:var(--teal-ink);border-radius:12px;padding:4px 10px;line-height:1}
+.lw-n b{font-size:1.4rem}.lw-n small{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em}
+.strip{display:flex;gap:4px;flex-wrap:wrap}
+.dd{width:34px;height:40px;border-radius:8px;background:var(--surface2);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--f-mono);font-weight:700;font-size:.82rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.dd small{font-size:.56rem;opacity:.75}
+.dd.wk{background:var(--chip);color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.dd.hol{background:var(--teal);color:var(--teal-ink)}
+.dd.lv{background:var(--marigold);color:var(--marigold-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dd{width:14px;height:14px;border-radius:4px}
+/* my trip */
+.dayc{gap:6px}.dayc h3{font-size:1.05rem}
+.prow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow .e{width:40px;height:40px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-size:1.3rem}
+.prow .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .t span{display:block;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daysel{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 4px;font-size:.8rem;max-width:96px}
+.mini{width:34px;height:34px;border-radius:9px;border:0;background:var(--surface2);font-size:.9rem;display:grid;place-items:center}
+.mini:disabled{opacity:.35;cursor:default}
+.notef{display:flex;flex-direction:column;gap:4px;padding-top:6px}
+.notef textarea,.shareout{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.92rem;resize:vertical;min-width:0}
+input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
+/* ===== Learn ===== */
+.learngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.learncard{display:flex;flex-direction:column;gap:4px;padding:16px 14px;border-radius:18px;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--surface);min-width:0}
+.learncard .e{font-size:2.2rem;line-height:1}
+.learncard b{font-family:var(--f-display);font-size:1.15rem;line-height:1.15}
+.learncard span{font-size:.82rem;color:var(--muted)}
+.learncard.lc-mm{border-top:5px solid var(--teal)}.learncard.lc-sk{border-top:5px solid var(--marigold)}
+.learncard.lc-fc{border-top:5px solid var(--plum)}.learncard.lc-cm{border-top:5px solid var(--vermilion)}
+.k-teal{--k:var(--teal)}.k-sky{--k:var(--sky)}.k-marigold{--k:var(--marigold)}.k-plum{--k:var(--plum)}.k-vermilion{--k:var(--vermilion)}.k-ink{--k:var(--ink)}
+/* mind map */
+.mmbox{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:16px;background-color:var(--paper);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px;-webkit-overflow-scrolling:touch}
+.mmbox svg{display:block}
+.mm-l{fill:none;stroke:var(--k);stroke-width:2.2;opacity:.55}
+.mm-n{cursor:pointer;outline:none}
+.mm-n rect{fill:var(--surface);stroke:var(--k);stroke-width:2}
+.mm-n text{font-family:var(--f-body);font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
+.mm-n.d0 rect,.mm-n.d1 rect{fill:var(--k)}
+.mm-n.d0 text,.mm-n.d1 text{fill:var(--bg);font-weight:700}
+.mm-n.d0 text{font-size:15px}
+.mm-n .mm-t{fill:var(--marigold);stroke:var(--surface);stroke-width:2}
+.mm-n text.mm-tt{fill:var(--marigold-ink);font-size:10px;font-weight:700;font-family:var(--f-mono)}
+.mm-n:hover rect,.mm-n:focus-visible rect{stroke-width:3.5}
+.mm-n[data-href] rect{stroke-dasharray:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .mini{width:auto;padding:0 12px;font-weight:700;font-size:.85rem;color:var(--ink)}
+/* sketch notes */
+.sk svg{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.sk-paper{fill:var(--paper)}.sk-dotc{fill:var(--dot)}
+.sk-ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sk-ink2{fill:none;stroke:var(--ink);stroke-width:.9;opacity:.55;stroke-linecap:round}
+.sk-arrow{fill:none;stroke:var(--vermilion);stroke-width:2;stroke-linecap:round}
+.sk-wave{fill:none;stroke:var(--marigold);stroke-width:4;stroke-linecap:round}
+.sk-t{font-family:var(--f-hand);font-weight:700;font-size:25px;fill:var(--ink)}
+.sk-s{font-family:var(--f-hand);font-size:13px;fill:var(--muted)}
+.sk-h{font-family:var(--f-hand);font-weight:700;font-size:15px;fill:var(--ink)}
+.sk-b{font-family:var(--f-hand);font-size:12.5px;fill:var(--ink)}
+.sk-e{font-size:20px}
+.sk-num{font-family:var(--f-hand);font-weight:700;font-size:13px;fill:var(--bg)}
+.hl0{fill:var(--marigold);opacity:.35}.hl1{fill:var(--teal);opacity:.22}.hl2{fill:var(--vermilion);opacity:.22}.hl3{fill:var(--sky);opacity:.25}.hl4{fill:var(--plum);opacity:.22}
+.sl0{fill:var(--marigold)}.sl1{fill:var(--teal)}.sl2{fill:var(--vermilion)}.sl3{fill:var(--sky)}.sl4{fill:var(--plum)}
+.dot-ink{fill:var(--ink)}
+.skthumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skthumb{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;min-width:0}
+.skthumb .frame{height:150px;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+.skthumb .frame svg{width:100%;height:auto;display:block}
+.skthumb b{font-family:var(--f-display);font-size:1rem;line-height:1.2}
+/* flashcards */
+.fc-wrap{perspective:1200px}
+.fc{position:relative;width:100%;min-height:260px;border:0;background:none;padding:0;transform-style:preserve-3d;transition:transform .45s ease;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--line)}
+.fc-front{background:var(--surface)}
+.fc-back{background:var(--plum);color:var(--bg);transform:rotateY(180deg)}
+.fc-face .big{font-family:var(--f-display);font-size:1.6rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.fc-face .q{font-size:.9rem;color:var(--muted)}
+.fc-back .q{color:var(--bg);opacity:.85}
+.fc-face .tapnote{position:absolute;bottom:12px;font-size:.75rem;color:var(--muted)}
+.fc-back .tapnote{color:var(--bg);opacity:.75}
+.fc-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc-ctrl button{border:0;border-radius:14px;padding:14px;font-weight:700;font-size:1rem}
+.fc-again{background:var(--surface2);color:var(--ink)}
+.fc-got{background:var(--teal);color:var(--teal-ink)}
+.deckrow .t span b{display:inline}
+@media (prefers-reduced-motion:reduce){.fc{transition:none}}
+/* comics */
+.comic{display:flex;flex-direction:column;gap:12px}
+.panel svg{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:6px;background:#fff}
+.bub{fill:#fff;stroke:#1d1d1d;stroke-width:1.6;stroke-linejoin:round}
+.bubt{font-family:var(--f-hand);font-size:11.5px;fill:#1d1d1d}
+.capbox{fill:#ffe08a;stroke:#1d1d1d;stroke-width:1.4}
+.capt{font-family:var(--f-hand);font-weight:700;font-size:11px;fill:#1d1d1d}
+.cline{stroke:#1d1d1d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lesson{background:var(--chip);border:2px dashed var(--vermilion);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.lesson b{font-family:var(--f-display);font-size:1.1rem}
+.comicthumb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;text-decoration:none;color:inherit}
+.comicthumb svg{width:120px;height:auto;display:block;border:2px solid var(--ink);border-radius:4px;background:#fff}
+.comicthumb b{font-family:var(--f-display);font-size:1.05rem;display:block;line-height:1.2}
+.comicthumb span{font-size:.82rem;color:var(--muted)}
+.view{animation:in .18s ease-out}
+@keyframes in{from{transform:translateY(6px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}.nav a .e{transition:none}}
+</style>
+
+</head><body><div class="app">
+  <header class="top wrap">
+    <button class="iconbtn" id="backBtn" aria-label="Back" hidden>⬅️</button>
+    <h1 id="topTitle">🧭 Yatra</h1>
+    <button class="iconbtn" id="themeBtn" aria-label="Switch theme">🌓</button>
+    <button class="iconbtn" id="searchBtn" aria-label="Search">🔍</button>
+  </header>
+  <main id="view" class="view"></main>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <div class="nav-in">
+    <a href="#home" data-tab="home"><span class="e">🏠</span>Home</a>
+    <a href="#india" data-tab="india"><span class="e">🇮🇳</span>India</a>
+    <a href="#world" data-tab="world"><span class="e">🌍</span>World</a>
+    <a href="#planner" data-tab="planner"><span class="e">🧳</span>Planner</a>
+    <a href="#learn" data-tab="learn"><span class="e">🎓</span>Learn</a>
+    <a href="#saved" data-tab="saved"><span class="e">⭐</span>Saved</a>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="ov-top wrap">
+    <input id="q" type="search" placeholder="Search states, cities, countries…" autocomplete="off" aria-label="Search">
+    <button class="iconbtn" id="closeSearch" aria-label="Close search">✖️</button>
+  </div>
+  <div class="ov-body wrap" id="results"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===================== DATA ===================== */
+/* state: [id,name,emoji,region,ut,capital,bestMonths "start-end",days,knownFor,food,cities]
+   city:  [name,emoji,airportCode,"sight|sight|sight",tip] */
+const STATES=[
+["jk","Jammu & Kashmir","🏔️","North",1,"Srinagar (summer) · Jammu (winter)","3-10","5–7","Lakes, houseboats, Mughal gardens, snow","Wazwan · Rogan Josh · Kahwa",[
+ ["Srinagar","🛶","SXR","Shikara ride on Dal Lake|Nishat & Shalimar Mughal Gardens|Shankaracharya Temple|Tulip Garden (April)","Stay one night on a houseboat."],
+ ["Gulmarg","⛷️","","Gulmarg Gondola|Skiing Dec–Mar|Alpather Lake trek","Book Gondola tickets online a few days ahead."],
+ ["Pahalgam","🌲","","Betaab Valley|Aru Valley|Chandanwari","Base for the Amarnath Yatra (Jul–Aug)."],
+ ["Katra / Jammu","🛕","IXJ","Vaishno Devi shrine|Raghunath Temple|Bahu Fort","Register for the Vaishno Devi yatra slip online."]]],
+["ladakh","Ladakh","🏜️","North",1,"Leh","6-9","6–8","High passes, monasteries, blue lakes","Thukpa · Momos · Butter tea",[
+ ["Leh","🏯","IXL","Shanti Stupa|Leh Palace|Thiksey & Hemis Monasteries|Magnetic Hill","Rest 48 hours on arrival to acclimatise."],
+ ["Pangong Tso","💙","","Colour-changing lake|Lakeside camps|Spangmik village","Nights are freezing even in summer."],
+ ["Nubra Valley","🐫","","Khardung La pass|Hunder sand dunes|Diskit Monastery","Inner Line Permit needed; get it online."]]],
+["hp","Himachal Pradesh","🏞️","North",0,"Shimla","3-6","5–8","Hill stations, treks, apple orchards","Siddu · Dham · Chha Gosht",[
+ ["Shimla","🚂","","The Ridge & Mall Road|Jakhu Temple|Kalka–Shimla toy train (UNESCO)","Mall Road is pedestrian-only; walk it."],
+ ["Manali","🏔️","","Solang Valley|Atal Tunnel & Sissu|Hadimba Temple|Old Manali cafés","Rohtang Pass needs a permit; check before going."],
+ ["Dharamshala","🙏","DHM","McLeod Ganj & Dalai Lama Temple|Triund trek|Bhagsu waterfall","Great for Tibetan food and culture."],
+ ["Spiti Valley","🏔️","","Key Monastery|Chandratal Lake|Langza fossils village","Roads open roughly Jun–Oct; carry cash."]]],
+["pb","Punjab","🌾","North",0,"Chandigarh","10-3","3–4","Golden Temple, farms, hearty food","Amritsari Kulcha · Lassi · Sarson da Saag",[
+ ["Amritsar","🛕","ATQ","Golden Temple (Harmandir Sahib)|Wagah–Attari border ceremony|Jallianwala Bagh|Partition Museum","Eat at the free Golden Temple langar."],
+ ["Patiala","🏰","","Qila Mubarak|Sheesh Mahal|Moti Bagh Palace","Buy a Patiala salwar and phulkari."],
+ ["Anandpur Sahib","🙏","","Takht Sri Kesgarh Sahib|Virasat-e-Khalsa museum","Visit during Hola Mohalla (March)."]]],
+["ch","Chandigarh","🌳","North",1,"Chandigarh","10-3","1–2","India's planned city","Chole Bhature · Paneer Tikka",[
+ ["Chandigarh","🏙️","IXC","Rock Garden|Sukhna Lake|Capitol Complex (UNESCO)|Rose Garden","Gateway to Shimla and Kasauli."]]],
+["hr","Haryana","🚜","North",0,"Chandigarh","10-3","2–3","Mahabharata sites, weekend getaways","Kadhi Pakora · Bajra Roti",[
+ ["Kurukshetra","📜","","Brahma Sarovar|Jyotisar|Panorama & Science Centre","Gita Jayanti festival in Nov–Dec."],
+ ["Gurugram","🏢","","Sultanpur Bird Sanctuary|Cyber Hub|Damdama Lake","Winter brings migratory birds."],
+ ["Panchkula","⛰️","","Morni Hills|Pinjore Gardens","Easy day trip from Chandigarh."]]],
+["dl","Delhi","🏛️","North",1,"New Delhi","10-3","3–4","History, markets, street food","Chole Bhature · Paranthe · Butter Chicken",[
+ ["New Delhi","🕌","DEL","Red Fort|Qutub Minar|Humayun's Tomb|India Gate|Lotus Temple|Akshardham","Use the Metro; it's fast and cheap."],
+ ["Old Delhi","🛺","","Chandni Chowk|Jama Masjid|Paranthe Wali Gali|Khari Baoli spice market","Take a cycle-rickshaw through the lanes."]]],
+["uk","Uttarakhand","🌊","North",0,"Dehradun (winter) · Gairsain (summer)","3-6","5–7","Ganga, yoga, Char Dham, Himalayan treks","Aloo ke Gutke · Bal Mithai · Kafuli",[
+ ["Rishikesh","🧘","DED","River rafting|Ram Jhula|Beatles Ashram|Triveni Ghat aarti","Rafting season Sep–Jun."],
+ ["Haridwar","🪔","","Har Ki Pauri Ganga Aarti|Mansa Devi Temple|Chandi Devi ropeway","Arrive early for a good aarti spot."],
+ ["Nainital","⛵","","Naini Lake boating|Snow View Point|Mall Road","Pantnagar (PGH) is the closest airport."],
+ ["Mussoorie","🌫️","","Kempty Falls|Gun Hill|Landour","Landour is quieter than town."],
+ ["Jim Corbett","🐅","","Jungle safari|Dhikala zone|Corbett Falls","Book safari permits online early."]]],
+["up","Uttar Pradesh","🕌","North",0,"Lucknow","10-3","5–7","Taj Mahal, holy cities, Awadhi cuisine","Galouti Kebab · Petha · Kachori Sabzi",[
+ ["Agra","🕌","AGR","Taj Mahal (closed Fridays)|Agra Fort|Fatehpur Sikri|Mehtab Bagh sunset view","Reach the Taj at sunrise to beat crowds."],
+ ["Varanasi","🪔","VNS","Dashashwamedh Ghat Ganga Aarti|Sunrise boat ride|Kashi Vishwanath|Sarnath","Walk the ghats from Assi to Manikarnika."],
+ ["Lucknow","🍢","LKO","Bara Imambara & Bhool Bhulaiya|Rumi Darwaza|Hazratganj","Try kebabs in Aminabad and Chowk."],
+ ["Ayodhya","🛕","AYJ","Shri Ram Janmabhoomi Mandir|Hanuman Garhi|Saryu Ghat aarti","Expect heavy crowds on festival days."],
+ ["Prayagraj","🌊","IXD","Triveni Sangam|Anand Bhawan|Allahabad Fort","Take a boat to the Sangam point."],
+ ["Mathura–Vrindavan","🦚","","Krishna Janmabhoomi|Banke Bihari Temple|Prem Mandir","Holi here (March) is world famous."]]],
+["rj","Rajasthan","🐪","North",0,"Jaipur","10-3","7–10","Forts, palaces, deserts, colour","Dal Baati Churma · Laal Maas · Ghewar",[
+ ["Jaipur","🏰","JAI","Amber Fort|Hawa Mahal|City Palace|Jantar Mantar|Nahargarh sunset","Buy a composite ticket for 7 monuments."],
+ ["Udaipur","🚤","UDR","Lake Pichola boat ride|City Palace|Sajjangarh|Bagore ki Haveli dance show","Dine on a lakeside rooftop."],
+ ["Jodhpur","🔵","JDH","Mehrangarh Fort|Blue City walk|Umaid Bhawan|Jaswant Thada","Try the zip-line at Mehrangarh."],
+ ["Jaisalmer","🏜️","JSA","Living Jaisalmer Fort|Sam sand dunes camel safari|Patwon ki Haveli","Desert camps are best Nov–Feb."],
+ ["Pushkar","🐫","","Brahma Temple|Pushkar Lake ghats|Camel Fair (Oct–Nov)","Pushkar is a no-alcohol, vegetarian town."],
+ ["Ranthambore","🐯","","Tiger safari|Ranthambore Fort","Park closes Jul–Sep for monsoon."]]],
+["gj","Gujarat","🦁","West",0,"Gandhinagar","10-3","6–8","White desert, lions, heritage, thalis","Dhokla · Undhiyu · Gujarati Thali · Fafda-Jalebi",[
+ ["Ahmedabad","🏛️","AMD","Sabarmati Ashram|Heritage walk in the old city (UNESCO)|Adalaj Stepwell|Manek Chowk night food","Gujarat is a dry state; liquor needs a permit."],
+ ["Kutch","⚪","BHJ","Rann of Kutch white desert|Rann Utsav (Nov–Feb)|Kala Dungar|Bhuj crafts villages","Full-moon nights on the Rann are magical."],
+ ["Kevadia","🗿","","Statue of Unity|Valley of Flowers|Sardar Sarovar Dam","Closed on Mondays."],
+ ["Gir","🦁","","Asiatic lion safari|Devalia Safari Park","Gir closes Jun 16 – Oct 15."],
+ ["Dwarka & Somnath","🛕","","Dwarkadhish Temple|Bet Dwarka|Somnath Jyotirlinga|Sound & light show","Combine both on a Saurashtra road trip."]]],
+["mh","Maharashtra","🌆","West",0,"Mumbai","10-3","5–7","Mumbai buzz, caves, forts, hill stations","Vada Pav · Misal Pav · Puran Poli · Pav Bhaji",[
+ ["Mumbai","🌊","BOM","Gateway of India|Marine Drive|Elephanta Caves|Chhatrapati Shivaji Terminus|Juhu Beach","Avoid local trains at rush hour."],
+ ["Pune","🏯","PNQ","Shaniwar Wada|Aga Khan Palace|Sinhagad Fort","Good base for Lonavala and Mahabaleshwar."],
+ ["Chh. Sambhajinagar","🗿","IXU","Ajanta Caves (closed Mon)|Ellora Caves (closed Tue)|Bibi ka Maqbara","Formerly Aurangabad. Plan 2 days for both caves."],
+ ["Lonavala","⛰️","","Tiger's Leap|Karla & Bhaja Caves|Chikki shopping","Best in monsoon, Jul–Sep."],
+ ["Mahabaleshwar","🍓","","Arthur's Seat|Venna Lake|Strawberry farms","Strawberry season Dec–Mar."]]],
+["ga","Goa","🏖️","West",0,"Panaji","11-2","4–5","Beaches, nightlife, Portuguese heritage","Fish Curry Rice · Bebinca · Xacuti · Vindaloo",[
+ ["North Goa","🎉","GOX","Baga & Calangute beaches|Anjuna flea market (Wed)|Fort Aguada|Chapora Fort","Rent a scooter; carry your licence."],
+ ["South Goa","🌴","GOI","Palolem beach|Colva beach|Cabo de Rama fort","Quieter, better for families."],
+ ["Old Goa & Panaji","⛪","","Basilica of Bom Jesus (UNESCO)|Se Cathedral|Fontainhas Latin Quarter","Dress modestly inside churches."],
+ ["Dudhsagar","💧","","Dudhsagar Falls jeep safari","Falls are fullest Oct–Dec."]]],
+["dd","Dadra & Nagar Haveli and Daman & Diu","🏝️","West",1,"Daman","10-3","2–3","Quiet beaches, Portuguese forts","Seafood · Portuguese-Goan dishes",[
+ ["Diu","🏰","DIU","Diu Fort|Nagoa Beach|Naida Caves|St. Paul's Church","Rent a bicycle to explore."],
+ ["Daman","🌅","","Devka Beach|Moti Daman Fort|Jampore Beach","Easy weekend from Mumbai or Surat."],
+ ["Silvassa","🌳","","Vanganga Lake Garden|Tribal Museum","Green, forested escape."]]],
+["mp","Madhya Pradesh","🐅","Central",0,"Bhopal","10-3","6–8","Tiger reserves, temples, heritage","Poha-Jalebi · Bhutte ka Kees · Dal Bafla",[
+ ["Khajuraho","🛕","HJR","Western Group of Temples (UNESCO)|Light & sound show|Panna National Park","Hire an ASI-approved guide."],
+ ["Indore","🍛","IDR","Sarafa Bazaar night food|Rajwada Palace|Lal Bagh Palace","India's cleanest city, many years running."],
+ ["Ujjain","🔱","","Mahakaleshwar Jyotirlinga|Bhasma Aarti|Ram Ghat","Bhasma Aarti needs advance online booking."],
+ ["Bhopal","🏞️","BHO","Upper Lake|Sanchi Stupa (UNESCO)|Bhimbetka rock shelters (UNESCO)","Sanchi is a 1-hour drive away."],
+ ["Kanha & Bandhavgarh","🐅","","Tiger safaris|Barasingha in Kanha","Core zones close Jul–Sep."],
+ ["Orchha & Gwalior","🏰","GWL","Orchha Fort & cenotaphs|Gwalior Fort|Jai Vilas Palace","Orchha is near Jhansi railway station."]]],
+["cg","Chhattisgarh","💦","Central",0,"Raipur","10-2","3–4","Waterfalls, tribal culture, forests","Chila · Fara · Bafauri",[
+ ["Bastar & Jagdalpur","💦","JGB","Chitrakote Falls (widest in India)|Tirathgarh Falls|Kutumsar Caves|Bastar Dussehra","Check local travel advisories for Bastar."],
+ ["Raipur","🏙️","RPR","Mahant Ghasidas Museum|Purkhauti Muktangan|Nandan Van Zoo","Gateway to the state."],
+ ["Sirpur","🏛️","","Laxman Temple|Buddhist viharas","Ancient brick temple, 7th century."]]],
+["br","Bihar","☸️","East",0,"Patna","10-3","4–5","Buddhist circuit, ancient universities","Litti Chokha · Sattu Paratha · Khaja",[
+ ["Bodh Gaya","☸️","GAY","Mahabodhi Temple (UNESCO)|Bodhi Tree|Great Buddha Statue|Monasteries of many countries","Visit at dawn for quiet meditation."],
+ ["Patna","🏛️","PAT","Bihar Museum|Golghar|Takht Sri Patna Sahib","Bihar Museum is excellent; give it half a day."],
+ ["Nalanda & Rajgir","📚","","Nalanda University ruins (UNESCO)|Vishwa Shanti Stupa ropeway|Hot springs","Combine both in a day trip."]]],
+["jh","Jharkhand","🌿","East",0,"Ranchi","10-3","3–4","Waterfalls, forests, temples","Dhuska · Rugra · Thekua",[
+ ["Ranchi","💦","IXR","Hundru Falls|Dassam Falls|Jagannath Temple|Patratu Valley","Falls are best after monsoon."],
+ ["Deoghar","🔱","DGH","Baidyanath Jyotirlinga|Trikut ropeway","Shravani Mela (Jul–Aug) draws huge crowds."],
+ ["Netarhat & Betla","🌅","","Netarhat sunrise point|Betla National Park","Called the Queen of Chotanagpur."]]],
+["wb","West Bengal","🐯","East",0,"Kolkata","10-3","6–8","Culture, Himalayan views, mangroves","Rosogolla · Machher Jhol · Kathi Roll · Mishti Doi",[
+ ["Kolkata","🌉","CCU","Victoria Memorial|Howrah Bridge|Dakshineswar & Belur Math|Park Street|Kumartuli","Durga Puja (Sep–Oct) is spectacular."],
+ ["Darjeeling","🚂","IXB","Tiger Hill sunrise over Kanchenjunga|Toy train (UNESCO)|Tea estates|Batasia Loop","Fly into Bagdogra, then drive 3 hours."],
+ ["Sundarbans","🐅","","Mangrove boat safari|Sajnekhali watchtower|Royal Bengal tiger habitat","Book through a licensed operator."],
+ ["Kalimpong","🌸","","Deolo Hill|Durpin Monastery|Flower nurseries","Quieter than Darjeeling."],
+ ["Shantiniketan","🎨","","Visva-Bharati (UNESCO)|Sonajhuri Saturday haat|Basanta Utsav","Tagore's university town."]]],
+["od","Odisha","🎡","East",0,"Bhubaneswar","10-3","4–6","Temples, beaches, the Sun Temple","Dalma · Chhena Poda · Pakhala",[
+ ["Bhubaneswar","🛕","BBI","Lingaraj Temple|Udayagiri & Khandagiri caves|Mukteshwar Temple|Odisha State Museum","Known as the Temple City."],
+ ["Puri","🌊","","Jagannath Temple|Puri beach|Rath Yatra (Jun–Jul)|Raghurajpur artist village","Non-Hindus can't enter Jagannath Temple."],
+ ["Konark","☀️","","Sun Temple (UNESCO)|Chandrabhaga Beach|Konark Dance Festival (Dec)","Visit late afternoon for golden light."],
+ ["Chilika Lake","🐬","","Irrawaddy dolphins at Satapada|Nalabana bird sanctuary|Kalijai island","Migratory birds peak Dec–Feb."]]],
+["an","Andaman & Nicobar","🐠","Islands",1,"Sri Vijaya Puram (Port Blair)","10-5","5–7","Turquoise water, diving, coral","Fresh seafood · Coconut prawn curry",[
+ ["Sri Vijaya Puram","⛓️","IXZ","Cellular Jail & light show|Ross Island (Netaji Subhas Chandra Bose Dweep)|Corbyn's Cove","Book ferries to other islands in advance."],
+ ["Havelock (Swaraj Dweep)","🏝️","","Radhanagar Beach|Elephant Beach snorkelling|Scuba diving","Radhanagar is one of Asia's best beaches."],
+ ["Neil (Shaheed Dweep)","🐢","","Natural Bridge|Laxmanpur Beach sunset|Bharatpur Beach","Small island; cycle around it."]]],
+["sk","Sikkim","🏔️","Northeast",0,"Gangtok","3-5","5–7","Monasteries, Kanchenjunga, alpine lakes","Momos · Thukpa · Phagshapa",[
+ ["Gangtok","🚡","PYG","MG Marg|Tsomgo Lake|Nathula Pass (permit)|Rumtek Monastery","Plastic bottles are restricted; carry a refillable one."],
+ ["Pelling","🗻","","Kanchenjunga views|Pemayangtse Monastery|Skywalk|Rabdentse ruins","Clear mountain views best Oct–Dec."],
+ ["Lachung & Yumthang","🌺","","Yumthang Valley of Flowers|Zero Point|Rhododendrons (Apr–May)","North Sikkim needs a permit via a tour operator."]]],
+["as","Assam","🦏","Northeast",0,"Dispur","11-4","5–6","Rhinos, tea gardens, the Brahmaputra","Masor Tenga · Pitha · Assam tea",[
+ ["Guwahati","🛕","GAU","Kamakhya Temple|Brahmaputra river cruise|Umananda Island","Gateway to all of the Northeast."],
+ ["Kaziranga","🦏","","One-horned rhino jeep safari|Elephant grass plains (UNESCO)","Park open roughly Nov–Apr."],
+ ["Majuli","🏝️","","World's largest river island|Satras (monasteries)|Mask-making","Reach by ferry from Jorhat."],
+ ["Jorhat","🍵","JRH","Tea estate stays|Tocklai Tea Research Centre","Stay in a heritage tea bungalow."]]],
+["ml","Meghalaya","🌧️","Northeast",0,"Shillong","10-5","4–6","Living root bridges, clear rivers, caves","Jadoh · Dohneiiong · Tungrymbai",[
+ ["Shillong","🎸","SHL","Ward's Lake|Police Bazaar|Elephant Falls|Shillong Peak","Called the Scotland of the East."],
+ ["Sohra (Cherrapunji)","🌉","","Double-decker living root bridge (Nongriat)|Nohkalikai Falls|Mawsmai Cave","The root bridge trek has ~3,500 steps."],
+ ["Dawki & Mawlynnong","🚣","","Crystal-clear Umngot River boating|Mawlynnong clean village|Sky View","Water is clearest Nov–Apr."]]],
+["ar","Arunachal Pradesh","🌄","Northeast",0,"Itanagar","10-4","6–8","Monasteries, high passes, tribal culture","Thukpa · Apong · Pika Pila",[
+ ["Tawang","🏯","","Tawang Monastery|Sela Pass|Madhuri Lake|Nuranang Falls","Indian visitors need an Inner Line Permit."],
+ ["Ziro","🎶","","Apatani villages|Rice fields|Ziro Music Festival (Sep)","Foreigners need a Protected Area Permit."],
+ ["Itanagar","🏛️","HGI","Ita Fort|Ganga Lake|Jawaharlal Nehru Museum","Hollongi airport serves the capital."]]],
+["nl","Nagaland","🪶","Northeast",0,"Kohima","10-5","4–5","Hornbill Festival, Naga heritage","Smoked Pork · Axone · Galho",[
+ ["Kohima","🪶","","Hornbill Festival (Dec 1–10)|WWII War Cemetery|Kisama Heritage Village","Book stays months ahead for Hornbill."],
+ ["Dzukou Valley","🌼","","Dzukou Valley trek|Seasonal lilies (Jun–Jul)","Carry warm layers; nights get cold."],
+ ["Dimapur","🏙️","DMU","Kachari ruins|Nagaland Science Centre","Main airport and rail hub of the state."]]],
+["mn","Manipur","🛶","Northeast",0,"Imphal","10-4","3–4","Floating lake, dance, women's market","Eromba · Chak-hao Kheer",[
+ ["Imphal","🛶","IMF","Loktak Lake floating phumdis|Keibul Lamjao National Park|Ima Keithel women's market|Kangla Fort","Check current travel advisories before planning."]]],
+["mz","Mizoram","⛰️","Northeast",0,"Aizawl","10-3","3–4","Rolling hills, bamboo, festivals","Bai · Vawksa Rep",[
+ ["Aizawl","🏘️","AJL","Durtlang Hills|Solomon's Temple|Reiek Peak","Inner Line Permit needed for Indians."],
+ ["Phawngpui","💙","","Blue Mountain National Park","The state's highest peak."]]],
+["tr","Tripura","🏯","Northeast",0,"Agartala","10-3","3–4","Palaces, rock carvings","Mui Borok · Chakhwi",[
+ ["Agartala","🏯","IXA","Ujjayanta Palace|Neermahal water palace|Tripura Sundari Temple","Neermahal is lit up in the evening."],
+ ["Unakoti","🗿","","Giant rock-cut Shiva carvings","Best visited in winter."]]],
+["ap","Andhra Pradesh","🛕","South",0,"Amaravati","10-3","4–6","Temples, beaches, coffee hills","Andhra Meals · Gongura Pickle · Pootharekulu",[
+ ["Tirupati","🛕","TIR","Tirumala Venkateswara Temple|Sri Kalahasti|Talakona Falls","Book darshan tickets online well ahead."],
+ ["Visakhapatnam","🏖️","VTZ","RK Beach|Kailasagiri|INS Kursura submarine museum","Pair with Araku Valley."],
+ ["Araku Valley","☕","","Borra Caves|Coffee plantations|Vistadome train ride","Sit in the Vistadome coach for views."],
+ ["Vijayawada","🌉","VGA","Kanaka Durga Temple|Prakasam Barrage|Undavalli Caves","Hot in summer; visit in winter."]]],
+["ts","Telangana","🍗","South",0,"Hyderabad","10-3","3–4","Biryani, forts, pearls","Hyderabadi Biryani · Haleem · Irani Chai",[
+ ["Hyderabad","🕌","HYD","Charminar|Golconda Fort|Ramoji Film City|Hussain Sagar|Salar Jung Museum","Haleem season is Ramzan."],
+ ["Warangal","🏛️","","Thousand Pillar Temple|Ramappa Temple (UNESCO)|Warangal Fort","Easy 3-hour drive from Hyderabad."]]],
+["ka","Karnataka","🐘","South",0,"Bengaluru","10-3","6–8","Ruins, palaces, coffee hills, beaches","Masala Dosa · Bisi Bele Bath · Mysore Pak",[
+ ["Bengaluru","🌳","BLR","Lalbagh|Cubbon Park|Bangalore Palace|Brewery & café scene","Avoid peak-hour traffic; use the Metro."],
+ ["Mysuru","👑","MYQ","Mysore Palace (lit on Sundays)|Chamundi Hills|Brindavan Gardens|Dasara festival","Dasara in Sep–Oct is grand."],
+ ["Hampi","🪨","","Virupaksha Temple|Vittala Temple stone chariot|Boulder sunsets (UNESCO)","Rent a bicycle or moped."],
+ ["Coorg (Kodagu)","☕","","Abbey Falls|Coffee estate stays|Dubare elephant camp|Raja's Seat","Homestays are the best way to stay."],
+ ["Gokarna","🏝️","","Om Beach|Kudle Beach|Mahabaleshwar Temple","A calmer alternative to Goa."]]],
+["kl","Kerala","🌴","South",0,"Thiruvananthapuram","9-3","6–8","Backwaters, tea hills, Ayurveda","Appam & Stew · Sadya · Karimeen Pollichathu",[
+ ["Kochi","🎣","COK","Fort Kochi & Chinese fishing nets|Mattancherry Palace|Jew Town|Kathakali show","Kochi-Muziris Biennale runs Dec–Apr."],
+ ["Munnar","🍃","","Tea gardens|Eravikulam National Park|Mattupetty Dam|Top Station","Neelakurinji blooms once in 12 years."],
+ ["Alappuzha","🛥️","","Overnight houseboat|Backwater canoe ride|Nehru Trophy Boat Race (Aug)","Book a government-approved houseboat."],
+ ["Thekkady","🐘","","Periyar Tiger Reserve boat ride|Spice plantations|Bamboo rafting","Carry leech socks in monsoon."],
+ ["Varkala","🌅","TRV","Cliff-top beach|Janardhana Swamy Temple|Kappil Beach","Fly into Thiruvananthapuram."]]],
+["tn","Tamil Nadu","🛕","South",0,"Chennai","11-2","7–9","Grand temples, hill stations, culture","Idli-Dosa · Chettinad Chicken · Filter Coffee",[
+ ["Chennai","🌊","MAA","Marina Beach|Kapaleeshwarar Temple|Fort St. George|Government Museum","December Music Season is a must for music lovers."],
+ ["Madurai","🛕","IXM","Meenakshi Amman Temple|Thirumalai Nayak Palace|Night ceremony at the temple","Try jigarthanda, Madurai's cold drink."],
+ ["Mahabalipuram","🗿","","Shore Temple (UNESCO)|Pancha Rathas|Arjuna's Penance","Easy day trip from Chennai."],
+ ["Ooty","🚂","CJB","Nilgiri Mountain Railway (UNESCO)|Botanical Garden|Doddabetta Peak","Fly into Coimbatore."],
+ ["Kanyakumari","🌅","","Vivekananda Rock Memorial|Thiruvalluvar Statue|Sunrise and sunset over three seas","Stay a night to see both."],
+ ["Thanjavur","🏛️","","Brihadeeswarar Temple (UNESCO)|Thanjavur Palace|Art plates & dolls","Visit at sunset for the glowing tower."]]],
+["py","Puducherry","🥐","South",1,"Puducherry","10-3","2–3","French quarter, cafés, Auroville","Creole Curry · Crêpes · Seafood",[
+ ["Puducherry","🇫🇷","PNY","White Town|Promenade Beach|Auroville & Matrimandir|Paradise Beach","Matrimandir inner chamber needs a prior booking."]]],
+["ld","Lakshadweep","🐚","Islands",1,"Kavaratti","10-5","4–5","Lagoons, coral, quiet islands","Tuna dishes · Coconut everything",[
+ ["Agatti","✈️","AGX","Lagoon snorkelling|Glass-bottom boat","Entry permit is required for all visitors."],
+ ["Bangaram","🏝️","","Uninhabited lagoon beach|Diving","Stays are limited; book early."],
+ ["Kavaratti","🕌","","Ujra Mosque|Marine aquarium|Kayaking","Alcohol is not permitted on most islands."]]]
+];
+
+/* continents / countries: [id,name,flag,bestMonths,currency,visaNote,cities] city:[name,emoji,code,sights,tip] */
+const VISA="Check the official embassy site for current visa rules before booking.";
+const WORLD=[
+{id:"asia",name:"Asia",e:"🌏",blurb:"Temples, islands, megacities and the Himalaya, many a short flight from India.",c:[
+ ["jp","Japan","🇯🇵","3-5","Yen (JPY)",VISA,[["Tokyo","🗼","HND","Shibuya Crossing|Senso-ji Temple|teamLab|Mount Fuji day trip","A Suica/PASMO card works on trains and in shops."],["Kyoto","⛩️","KIX","Fushimi Inari gates|Kinkaku-ji|Arashiyama bamboo grove","Visit Fushimi Inari early morning."],["Osaka","🍜","KIX","Dotonbori street food|Osaka Castle|Universal Studios Japan","Try takoyaki and okonomiyaki."]]],
+ ["th","Thailand","🇹🇭","11-2","Baht (THB)","Entry rules for Indians have changed often; check the official site.",[["Bangkok","🛕","BKK","Grand Palace|Wat Arun|Chatuchak Market|Chao Phraya boats","Cover shoulders and knees at temples."],["Phuket & Krabi","🏝️","HKT","Phi Phi Islands|Railay Beach|Big Buddha","Book island tours a day ahead."],["Chiang Mai","🐘","CNX","Old City temples|Ethical elephant sanctuary|Night Bazaar","Choose no-riding elephant sanctuaries."]]],
+ ["sg","Singapore","🇸🇬","2-4","Singapore Dollar (SGD)",VISA,[["Singapore","🦁","SIN","Marina Bay Sands|Gardens by the Bay|Sentosa & Universal Studios|Hawker centres","Littering and chewing gum carry heavy fines."]]],
+ ["ae","UAE","🇦🇪","11-3","Dirham (AED)",VISA,[["Dubai","🏙️","DXB","Burj Khalifa|Desert safari|Dubai Mall fountain|Old Dubai souks","Summer (Jun–Aug) is extremely hot."],["Abu Dhabi","🕌","AUH","Sheikh Zayed Grand Mosque|Louvre Abu Dhabi|Ferrari World","Modest dress needed at the mosque."]]],
+ ["id","Indonesia","🇮🇩","4-10","Rupiah (IDR)",VISA,[["Bali","🌺","DPS","Ubud rice terraces|Uluwatu Temple sunset|Nusa Penida|Mount Batur sunrise trek","Hire a driver for the day; it's affordable."]]],
+ ["vn","Vietnam","🇻🇳","2-4","Dong (VND)","E-visa available; check the official portal.",[["Hanoi","🛵","HAN","Old Quarter|Hoan Kiem Lake|Train Street","Try pho and egg coffee."],["Ha Long Bay","🛳️","","Overnight cruise|Kayaking among limestone islands","Choose a reputable cruise operator."],["Ho Chi Minh City","🏙️","SGN","Cu Chi Tunnels|Ben Thanh Market|Mekong Delta trip","Use Grab for rides."],["Hoi An","🏮","DAD","Lantern-lit Old Town (UNESCO)|Tailor shops|An Bang beach","Visit on the full-moon lantern night."]]],
+ ["np","Nepal","🇳🇵","10-11","Nepali Rupee (NPR)","Indian citizens don't need a visa; carry a passport or Voter ID.",[["Kathmandu","🛕","KTM","Pashupatinath|Boudhanath Stupa|Durbar Squares|Swayambhunath","Indian ₹100 notes are accepted; larger ones may not be."],["Pokhara","🏔️","PKR","Phewa Lake|Sarangkot sunrise|Paragliding|Annapurna treks","Trekking permits are needed for Annapurna."]]],
+ ["bt","Bhutan","🇧🇹","3-5","Ngultrum (BTN), INR accepted","Indians need no visa but need an entry permit and pay a daily Sustainable Development Fee.",[["Paro","🏯","PBH","Tiger's Nest Monastery hike|Paro Dzong|Chele La Pass","The Tiger's Nest hike takes 4–6 hours return."],["Thimphu","🙏","","Buddha Dordenma|Tashichho Dzong|Weekend market","Smoking in public is restricted."]]],
+ ["lk","Sri Lanka","🇱🇰","12-4","Sri Lankan Rupee (LKR)","Apply for the ETA online before travel.",[["Colombo","🌆","CMB","Galle Face Green|Gangaramaya Temple|Pettah Market","Use PickMe or Uber for taxis."],["Kandy & Sigiriya","🦁","","Temple of the Tooth|Sigiriya Rock Fortress|Dambulla caves","Climb Sigiriya early to avoid heat."],["Ella","🚂","","Nine Arches Bridge|Kandy–Ella train ride|Little Adam's Peak","Reserve train seats in advance."]]],
+ ["mv","Maldives","🇲🇻","11-4","Rufiyaa (MVR), USD widely used","Free visa on arrival for most tourists; check current rules.",[["Malé & Resorts","🐠","MLE","Overwater villas|Snorkelling with manta rays|Local-island guesthouses (Maafushi)","Local islands are budget-friendly but alcohol-free."]]]
+]},
+{id:"europe",name:"Europe",e:"🏰",blurb:"Art, alpine railways and old towns. One Schengen visa covers many countries.",c:[
+ ["fr","France","🇫🇷","4-6","Euro (EUR)","Schengen visa. "+VISA,[["Paris","🗼","CDG","Eiffel Tower|Louvre|Montmartre|Seine river cruise|Versailles","Book Louvre and Eiffel tickets online."],["Nice","🏖️","NCE","Promenade des Anglais|Old Town|Day trip to Monaco","Trains along the Riviera are cheap."]]],
+ ["it","Italy","🇮🇹","4-6","Euro (EUR)","Schengen visa. "+VISA,[["Rome","🏛️","FCO","Colosseum|Vatican Museums|Trevi Fountain|Pantheon","Book the Colosseum and Vatican in advance."],["Venice","🛶","VCE","Grand Canal|St Mark's Square|Burano island","A day-tripper fee applies on peak days."],["Florence","🎨","FLR","Duomo|Uffizi Gallery|Ponte Vecchio|Tuscany wine day trip","Climb the Duomo for city views."]]],
+ ["ch2","Switzerland","🇨🇭","6-9","Swiss Franc (CHF)","Schengen visa. "+VISA,[["Interlaken","🏔️","ZRH","Jungfraujoch|Grindelwald|Lauterbrunnen valley","The Swiss Travel Pass can save money."],["Lucerne","🌉","","Chapel Bridge|Mount Titlis|Mount Pilatus","Titlis has the rotating Rotair cable car."],["Zermatt","🗻","","Matterhorn|Gornergrat railway|Car-free village","Winter is great for skiing."]]],
+ ["uk2","United Kingdom","🇬🇧","5-9","Pound (GBP)","UK visa (not Schengen). "+VISA,[["London","💂","LHR","Tower of London|British Museum (free)|Buckingham Palace|London Eye","Tap a contactless card for the Tube."],["Edinburgh","🏰","EDI","Edinburgh Castle|Royal Mile|Arthur's Seat|Fringe Festival (Aug)","Book August stays very early."]]],
+ ["es","Spain","🇪🇸","4-6","Euro (EUR)","Schengen visa. "+VISA,[["Barcelona","⛪","BCN","Sagrada Família|Park Güell|La Rambla|Gothic Quarter","Watch for pickpockets on La Rambla."],["Madrid","🎨","MAD","Prado Museum|Royal Palace|Retiro Park","Dinner starts late, around 9–10 pm."]]],
+ ["gr","Greece","🇬🇷","5-9","Euro (EUR)","Schengen visa. "+VISA,[["Athens","🏛️","ATH","Acropolis & Parthenon|Plaka|Acropolis Museum","Visit the Acropolis at opening time."],["Santorini","🌅","JTR","Oia sunset|Fira cliffs|Red Beach|Caldera boat trip","Ferries connect to Mykonos and Crete."]]],
+ ["nl","Netherlands","🇳🇱","4-5","Euro (EUR)","Schengen visa. "+VISA,[["Amsterdam","🚲","AMS","Rijksmuseum|Anne Frank House|Canal cruise|Keukenhof tulips (Mar–May)","Book Anne Frank House weeks ahead."]]],
+ ["tr2","Turkey","🇹🇷","4-6","Lira (TRY)",VISA,[["Istanbul","🕌","IST","Hagia Sophia|Blue Mosque|Grand Bazaar|Bosphorus cruise","Get an Istanbulkart for transport."],["Cappadocia","🎈","NAV","Hot-air balloon ride|Fairy chimneys|Underground cities","Balloons fly at sunrise; book early."]]],
+ ["de","Germany","🇩🇪","5-9","Euro (EUR)","Schengen visa. "+VISA,[["Berlin","🧱","BER","Brandenburg Gate|Berlin Wall East Side Gallery|Museum Island","Sunday: most shops are closed."],["Munich","🍺","MUC","Marienplatz|Neuschwanstein Castle day trip|Oktoberfest (Sep–Oct)","Bavaria tickets are cheap for groups."]]]
+]},
+{id:"africa",name:"Africa",e:"🦁",blurb:"Safaris, pyramids, deserts and island paradises.",c:[
+ ["eg","Egypt","🇪🇬","10-4","Egyptian Pound (EGP)",VISA,[["Cairo & Giza","🔺","CAI","Pyramids of Giza & Sphinx|Grand Egyptian Museum|Khan el-Khalili bazaar","Agree on prices before camel rides."],["Luxor","🏛️","LXR","Valley of the Kings|Karnak Temple|Hot-air balloon at dawn","Nile cruises run Luxor–Aswan."],["Aswan","⛵","ASW","Philae Temple|Felucca sail|Abu Simbel trip","Start Abu Simbel trips very early."]]],
+ ["ke","Kenya","🇰🇪","7-10","Kenyan Shilling (KES)","Apply for the eTA online before travel.",[["Maasai Mara","🦓","","Great Migration (Jul–Oct)|Big Five safari|Maasai village visit","River crossings peak Aug–Sep."],["Nairobi","🦒","NBO","Giraffe Centre|Nairobi National Park|Elephant orphanage","A city with a national park inside it."]]],
+ ["tz","Tanzania","🇹🇿","6-10","Tanzanian Shilling (TZS)",VISA,[["Serengeti & Ngorongoro","🦁","JRO","Migration safari|Ngorongoro Crater","Combine with Kilimanjaro views."],["Zanzibar","🏝️","ZNZ","Stone Town (UNESCO)|Spice tour|Nungwi beach","Dress modestly in Stone Town."]]],
+ ["za","South Africa","🇿🇦","9-5","Rand (ZAR)",VISA,[["Cape Town","⛰️","CPT","Table Mountain|Cape of Good Hope|Boulders Beach penguins|Winelands","Rent a car for the Cape Peninsula."],["Kruger","🐘","MQP","Big Five self-drive safari|Private game reserves","Dry winter (Jun–Sep) is best for spotting animals."]]],
+ ["ma","Morocco","🇲🇦","3-5","Dirham (MAD)",VISA,[["Marrakech","🕌","RAK","Jemaa el-Fnaa|Majorelle Garden|Souks|Riad stays","Bargain politely in the souks."],["Sahara (Merzouga)","🐪","","Camel trek|Desert camp under the stars","Join a 3-day tour from Marrakech."],["Fes","🎨","FEZ","Fes el-Bali medina|Chouara tannery","Hire a licensed guide in the medina."]]],
+ ["mu","Mauritius","🇲🇺","5-12","Mauritian Rupee (MUR)","Visa-free for Indians on arrival for short stays; check current rules.",[["Mauritius","🏖️","MRU","Le Morne beach|Chamarel seven-coloured earth|Ile aux Cerfs|Underwater waterfall view","A large Indian-origin community; Hindi is widely understood."]]],
+ ["sc","Seychelles","🇸🇨","4-5","Seychelles Rupee (SCR)","Visitor's permit on arrival; apply for travel authorisation online.",[["Mahé & Praslin","🐢","SEZ","Anse Source d'Argent|Vallée de Mai|Giant tortoises","Island-hop by ferry."]]]
+]},
+{id:"americas",name:"Americas",e:"🗽",blurb:"National parks, megacities, rainforests and the Andes, from Canada to Patagonia.",c:[
+ ["us","USA","🇺🇸","4-6","US Dollar (USD)","US visa interview wait times can be long; apply early.",[["New York","🗽","JFK","Statue of Liberty|Times Square|Central Park|Empire State Building|Broadway","Get an unlimited MetroCard or tap OMNY."],["Las Vegas & Grand Canyon","🎰","LAS","The Strip|Grand Canyon South Rim|Hoover Dam","Carry lots of water in the desert."],["San Francisco","🌉","SFO","Golden Gate Bridge|Alcatraz|Cable cars|Napa Valley","Alcatraz tickets sell out; book ahead."],["Orlando","🎢","MCO","Walt Disney World|Universal Orlando|Kennedy Space Center","Buy park tickets online for discounts."]]],
+ ["ca","Canada","🇨🇦","6-9","Canadian Dollar (CAD)",VISA,[["Banff","🏞️","YYC","Lake Louise|Moraine Lake|Icefields Parkway","Moraine Lake road is shuttle-only."],["Toronto & Niagara","💦","YYZ","CN Tower|Niagara Falls boat ride|Distillery District","Niagara is 90 minutes away."],["Vancouver","🌲","YVR","Stanley Park|Capilano Suspension Bridge|Whistler day trip","Rain is common; pack a jacket."]]],
+ ["mx","Mexico","🇲🇽","12-4","Peso (MXN)",VISA,[["Cancún & Tulum","🏖️","CUN","Chichén Itzá|Cenotes|Tulum ruins on the beach","Use reef-safe sunscreen in cenotes."],["Mexico City","🌮","MEX","Teotihuacan pyramids|Frida Kahlo Museum|Zócalo","Try street tacos al pastor."]]],
+ ["br2","Brazil","🇧🇷","9-3","Real (BRL)",VISA,[["Rio de Janeiro","⛰️","GIG","Christ the Redeemer|Sugarloaf Mountain|Copacabana|Carnival (Feb–Mar)","Don't carry valuables on the beach."],["Iguaçu Falls","💧","IGU","Devil's Throat|Brazilian & Argentine sides","See both sides; plan 2 days."]]],
+ ["pe","Peru","🇵🇪","5-9","Sol (PEN)",VISA,[["Cusco & Machu Picchu","🦙","CUZ","Machu Picchu|Sacred Valley|Rainbow Mountain|Inca Trail","Machu Picchu tickets are timed; book early."],["Lima","🍽️","LIM","Miraflores|Historic centre|Ceviche","Lima is a top food city."]]],
+ ["ar2","Argentina","🇦🇷","10-4","Peso (ARS)",VISA,[["Buenos Aires","💃","EZE","Tango shows|La Boca|Recoleta Cemetery","Dinner is late, from 9 pm."],["Patagonia","🧊","FTE","Perito Moreno Glacier|El Chaltén hikes|Ushuaia","Weather changes fast; pack layers."]]]
+]},
+{id:"oceania",name:"Oceania",e:"🦘",blurb:"Reefs, red deserts, fjords and South Pacific islands.",c:[
+ ["au","Australia","🇦🇺","9-11","Australian Dollar (AUD)",VISA,[["Sydney","🎭","SYD","Opera House|Harbour Bridge climb|Bondi to Coogee walk|Blue Mountains","Use an Opal or contactless card."],["Melbourne","☕","MEL","Great Ocean Road|Laneway cafés|Phillip Island penguins","Four seasons in a day; carry layers."],["Cairns","🐠","CNS","Great Barrier Reef snorkelling|Daintree Rainforest|Kuranda Railway","Stinger season Nov–May; wear a stinger suit."],["Uluru","🪨","AYQ","Uluru sunrise|Kata Tjuta|Field of Light","Climbing Uluru is not permitted."]]],
+ ["nz","New Zealand","🇳🇿","12-3","NZ Dollar (NZD)",VISA,[["Queenstown","🪂","ZQN","Bungee jumping|Milford Sound cruise|Skyline gondola","Adventure capital of the world."],["Auckland","⛵","AKL","Sky Tower|Waiheke Island|Hobbiton day trip","Hobbiton is ~2 hours' drive."],["Rotorua","♨️","ROT","Geothermal parks|Māori cultural evening|Redwoods walk","The sulphur smell is normal."]]],
+ ["fj","Fiji","🇫🇯","5-10","Fijian Dollar (FJD)",VISA,[["Nadi & Mamanuca","🏝️","NAN","Island hopping|Cloud 9 floating bar|Village visit with kava ceremony","Bring a sulu (sarong) for village visits."]]]
+]}
+];
+
+const PACK=[
+ ["📄","Documents",["Passport / ID (6+ months valid for abroad)","Visa / permits printed","Flight & train tickets (offline copy)","Hotel bookings","Travel insurance","Photocopies of documents"]],
+ ["💳","Money",["UPI app set up","Debit/credit card (inform bank)","Forex card or local currency","Some cash in small notes"]],
+ ["👕","Clothes",["Weather-right clothes","Comfortable walking shoes","Modest outfit for temples","Rain jacket / umbrella","Sleepwear"]],
+ ["🧴","Health",["Personal medicines + prescriptions","First-aid kit","Sunscreen & lip balm","Hand sanitiser & masks","ORS sachets"]],
+ ["🔌","Gadgets",["Phone & charger","Power bank","Universal adapter (abroad)","Earphones","Offline maps downloaded"]]
+];
+
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const REGIONS=["All","North","West","Central","East","Northeast","South","Islands"];
+
+/* ---------- trip types ---------- */
+const TYPES={beach:["🏖️","Beach"],hills:["🏔️","Hills"],pilgrimage:["🛕","Pilgrimage"],wildlife:["🐅","Wildlife"],
+  heritage:["🏰","Heritage"],adventure:["🪂","Adventure"],honeymoon:["💑","Honeymoon"],family:["👨‍👩‍👧","Family"]};
+
+/* ---------- India extras: tags, hub lat/lon, railheads, cost index (1 = average) ----------
+   rail:0 means no railway to the hub itself */
+const SX={
+ jk:{t:"hills honeymoon pilgrimage adventure",ll:[34.08,74.80],rh:"Jammu Tawi (JAT) and SVDK Katra; trains now continue to Srinagar",ci:1.1},
+ ladakh:{t:"hills adventure",ll:[34.16,77.58],rh:"No railway. Nearest is Jammu Tawi (JAT), then 2 days by road via Srinagar",rail:0,ci:1.3},
+ hp:{t:"hills adventure honeymoon family",ll:[31.10,77.17],rh:"Kalka (KLK) for the Shimla toy train; Chandigarh (CDG) for Manali by road",ci:1.05},
+ pb:{t:"pilgrimage heritage",ll:[31.63,74.87],rh:"Amritsar Jn (ASR)",ci:.9},
+ ch:{t:"family",ll:[30.73,76.78],rh:"Chandigarh (CDG)",ci:1},
+ hr:{t:"heritage family",ll:[29.97,76.85],rh:"Kurukshetra Jn (KKDE)",ci:.9},
+ dl:{t:"heritage family",ll:[28.61,77.21],rh:"New Delhi (NDLS), Hazrat Nizamuddin (NZM)",ci:1.1},
+ uk:{t:"hills pilgrimage adventure wildlife",ll:[30.32,78.03],rh:"Haridwar (HW), Dehradun (DDN); Kathgodam (KGM) for Nainital",ci:1},
+ up:{t:"heritage pilgrimage",ll:[27.18,78.01],rh:"Agra Cantt (AGC), Varanasi Jn (BSB), Lucknow (LKO)",ci:.9},
+ rj:{t:"heritage honeymoon wildlife family",ll:[26.91,75.79],rh:"Jaipur Jn (JP), Jodhpur (JU), Udaipur City (UDZ)",ci:1},
+ gj:{t:"heritage wildlife pilgrimage family",ll:[23.02,72.57],rh:"Ahmedabad Jn (ADI), Bhuj (BHUJ)",ci:.95},
+ mh:{t:"heritage hills beach family",ll:[19.08,72.88],rh:"Mumbai CSMT, Pune (PUNE)",ci:1.15},
+ ga:{t:"beach honeymoon",ll:[15.49,73.83],rh:"Madgaon (MAO), Thivim (THVM)",ci:1.2},
+ dd:{t:"beach family",ll:[20.41,72.83],rh:"Vapi (VAPI) for Daman; Veraval (VRL) for Diu",ci:.95},
+ mp:{t:"wildlife heritage pilgrimage",ll:[23.26,77.41],rh:"Bhopal (BPL), Indore (INDB), Khajuraho (KURJ)",ci:.9},
+ cg:{t:"wildlife adventure",ll:[21.25,81.63],rh:"Raipur Jn (R), Jagdalpur (JDB)",ci:.85},
+ br:{t:"pilgrimage heritage",ll:[25.59,85.14],rh:"Patna Jn (PNBE), Gaya Jn (GAYA)",ci:.85},
+ jh:{t:"wildlife pilgrimage",ll:[23.34,85.31],rh:"Ranchi (RNC); Jasidih (JSME) for Deoghar",ci:.85},
+ wb:{t:"hills heritage wildlife",ll:[22.57,88.36],rh:"Howrah (HWH), Sealdah (SDAH); New Jalpaiguri (NJP) for Darjeeling",ci:.95},
+ od:{t:"beach pilgrimage heritage",ll:[20.30,85.82],rh:"Bhubaneswar (BBS), Puri (PURI)",ci:.85},
+ an:{t:"beach honeymoon adventure",ll:[11.62,92.73],rh:"No railway. Fly in, or take a ship from Chennai, Kolkata or Visakhapatnam (2–3 days)",rail:0,ci:1.4},
+ sk:{t:"hills honeymoon adventure",ll:[27.33,88.61],rh:"No railway yet. Nearest is New Jalpaiguri (NJP), then about 4 hours by road",rail:0,ci:1.1},
+ as:{t:"wildlife pilgrimage",ll:[26.14,91.74],rh:"Guwahati (GHY)",ci:.95},
+ ml:{t:"hills adventure honeymoon",ll:[25.58,91.89],rh:"No railway to Shillong. Nearest is Guwahati (GHY), then about 3 hours by road",rail:0,ci:1},
+ ar:{t:"hills adventure",ll:[27.08,93.61],rh:"Naharlagun (NHLN) near Itanagar; Tawang is reached by road",ci:1.1},
+ nl:{t:"heritage adventure",ll:[25.67,94.11],rh:"Dimapur (DMV), then about 3 hours to Kohima",ci:1},
+ mn:{t:"wildlife",ll:[24.82,93.94],rh:"No railway to Imphal yet. Most travellers fly in",rail:0,ci:1},
+ mz:{t:"hills",ll:[23.73,92.72],rh:"Sairang, about 20 km from Aizawl, on the new line from Assam",ci:1},
+ tr:{t:"heritage",ll:[23.83,91.29],rh:"Agartala (AGTL)",ci:.9},
+ ap:{t:"pilgrimage beach hills",ll:[13.63,79.42],rh:"Tirupati (TPTY), Visakhapatnam (VSKP), Vijayawada (BZA)",ci:.9},
+ ts:{t:"heritage family",ll:[17.39,78.49],rh:"Secunderabad (SC), Hyderabad Deccan (HYB), Kacheguda (KCG)",ci:1},
+ ka:{t:"heritage hills beach family",ll:[12.97,77.59],rh:"KSR Bengaluru (SBC), Mysuru (MYS); Hosapete (HPT) for Hampi",ci:1},
+ kl:{t:"beach hills honeymoon wildlife family",ll:[9.93,76.27],rh:"Ernakulam (ERS), Thiruvananthapuram (TVC), Alappuzha (ALLP)",ci:1.05},
+ tn:{t:"pilgrimage heritage hills beach",ll:[13.08,80.27],rh:"Chennai Central (MAS), Madurai (MDU)",ci:.95},
+ py:{t:"beach heritage honeymoon",ll:[11.94,79.81],rh:"Puducherry (PDY)",ci:1},
+ ld:{t:"beach honeymoon adventure",ll:[10.57,72.64],rh:"No railway. Fly Kochi → Agatti, or take a ship from Kochi",rail:0,ci:1.6}
+};
+/* ---------- world extras: tags, gateway lat/lon, cost tier A–D, typical return economy fare from India (₹) ---------- */
+const CX={
+ jp:{t:"heritage family",ll:[35.68,139.69],tier:"C",fly:65000},
+ th:{t:"beach honeymoon family",ll:[13.75,100.50],tier:"A",fly:28000},
+ sg:{t:"family",ll:[1.35,103.82],tier:"C",fly:30000},
+ ae:{t:"family adventure",ll:[25.20,55.27],tier:"C",fly:25000},
+ id:{t:"beach honeymoon adventure",ll:[-8.34,115.09],tier:"A",fly:35000},
+ vn:{t:"heritage beach adventure",ll:[21.03,105.85],tier:"A",fly:32000},
+ np:{t:"hills pilgrimage adventure",ll:[27.72,85.32],tier:"A",fly:15000,land:"You can also go by road via Sunauli or Raxaul."},
+ bt:{t:"hills pilgrimage",ll:[27.43,89.42],tier:"A",fly:22000,extra:1200,land:"You can also go by road via Jaigaon–Phuentsholing, about 4 hours from Bagdogra."},
+ lk:{t:"beach heritage wildlife",ll:[6.93,79.86],tier:"A",fly:20000},
+ mv:{t:"beach honeymoon",ll:[4.18,73.51],tier:"D",fly:30000},
+ fr:{t:"heritage honeymoon",ll:[48.86,2.35],tier:"C",fly:70000},
+ it:{t:"heritage honeymoon",ll:[41.90,12.50],tier:"C",fly:70000},
+ ch2:{t:"hills honeymoon adventure family",ll:[47.37,8.54],tier:"D",fly:75000},
+ uk2:{t:"heritage family",ll:[51.51,-0.13],tier:"D",fly:75000},
+ es:{t:"heritage beach",ll:[41.39,2.17],tier:"C",fly:70000},
+ gr:{t:"beach heritage honeymoon",ll:[37.98,23.73],tier:"C",fly:70000},
+ nl:{t:"heritage family",ll:[52.37,4.90],tier:"C",fly:70000},
+ tr2:{t:"heritage honeymoon adventure",ll:[41.01,28.98],tier:"B",fly:50000},
+ de:{t:"heritage family",ll:[52.52,13.40],tier:"C",fly:70000},
+ eg:{t:"heritage",ll:[30.04,31.24],tier:"A",fly:45000},
+ ke:{t:"wildlife",ll:[-1.29,36.82],tier:"C",fly:55000},
+ tz:{t:"wildlife beach",ll:[-3.43,37.07],tier:"C",fly:60000},
+ za:{t:"wildlife adventure beach",ll:[-33.92,18.42],tier:"B",fly:70000},
+ ma:{t:"heritage adventure",ll:[31.63,-8.00],tier:"B",fly:70000},
+ mu:{t:"beach honeymoon",ll:[-20.35,57.55],tier:"C",fly:45000},
+ sc:{t:"beach honeymoon",ll:[-4.68,55.49],tier:"D",fly:50000},
+ us:{t:"family adventure",ll:[40.71,-74.01],tier:"D",fly:110000},
+ ca:{t:"hills adventure family",ll:[43.65,-79.38],tier:"C",fly:115000},
+ mx:{t:"beach heritage",ll:[21.16,-86.85],tier:"B",fly:130000},
+ br2:{t:"beach adventure",ll:[-22.91,-43.17],tier:"B",fly:140000},
+ pe:{t:"heritage adventure",ll:[-12.05,-77.04],tier:"B",fly:150000},
+ ar2:{t:"adventure hills",ll:[-34.60,-58.38],tier:"B",fly:150000},
+ au:{t:"beach wildlife family adventure",ll:[-33.87,151.21],tier:"C",fly:75000},
+ nz:{t:"adventure hills honeymoon",ll:[-36.85,174.76],tier:"C",fly:95000},
+ fj:{t:"beach honeymoon",ll:[-17.80,177.42],tier:"C",fly:110000}
+};
+/* ground cost per person per day (₹): [budget, comfort, luxury] */
+const TIER={A:[2500,6000,18000],B:[4000,9000,25000],C:[7000,15000,38000],D:[10000,22000,55000]};
+const INDIA_DAY=[2000,5000,15000];
+const FROM={Delhi:[28.61,77.21],Mumbai:[19.08,72.88],Bengaluru:[12.97,77.59],Chennai:[13.08,80.27],Kolkata:[22.57,88.36],
+  Hyderabad:[17.39,78.49],Ahmedabad:[23.02,72.57],Pune:[18.52,73.86],Kochi:[9.93,76.27],Lucknow:[26.85,80.95],Jaipur:[26.91,75.79],Chandigarh:[30.73,76.78]};
+
+/* ---------- ready-made itineraries: plan = [placeRef "s:state:City" / "c:country:City", what to do] ---------- */
+const ITIN=[
+ {id:"golden-triangle",e:"🕌",title:"Golden Triangle",sub:"Delhi · Agra · Jaipur",best:"10-3",t:"heritage family",plan:[
+  ["s:dl:New Delhi","Arrive. India Gate, Humayun's Tomb, Lotus Temple at sunset."],
+  ["s:dl:Old Delhi","Red Fort, Jama Masjid, rickshaw through Chandni Chowk, paranthas for lunch."],
+  ["s:up:Agra","Train or drive (~3 h). Agra Fort, then Mehtab Bagh for a Taj sunset."],
+  ["s:up:Agra","Taj Mahal at sunrise. Drive to Jaipur (~5 h) via Fatehpur Sikri."],
+  ["s:rj:Jaipur","Amber Fort, City Palace, Jantar Mantar, Hawa Mahal; Nahargarh at sunset."]]},
+ {id:"royal-rajasthan",e:"🐪",title:"Royal Rajasthan",sub:"Jaipur · Pushkar · Jodhpur · Jaisalmer · Udaipur",best:"10-3",t:"heritage honeymoon",plan:[
+  ["s:rj:Jaipur","Amber Fort and Hawa Mahal; evening in the bazaars."],
+  ["s:rj:Jaipur","City Palace, Jantar Mantar, sunset at Nahargarh."],
+  ["s:rj:Pushkar","Drive ~3 h. Lake ghats, Brahma Temple, evening aarti."],
+  ["s:rj:Jodhpur","Drive ~4 h. Walk the Blue City lanes at golden hour."],
+  ["s:rj:Jodhpur","Mehrangarh Fort, Jaswant Thada, Umaid Bhawan."],
+  ["s:rj:Jaisalmer","Drive ~5 h. Sunset from the fort walls."],
+  ["s:rj:Jaisalmer","Patwon ki Haveli, then a camel safari and a desert camp at Sam."],
+  ["s:rj:Udaipur","Travel day, about 9 h by road."],
+  ["s:rj:Udaipur","City Palace, Lake Pichola boat ride, Bagore ki Haveli dance show."],
+  ["s:rj:Udaipur","Sajjangarh at sunset, then fly out from Udaipur (UDR)."]]},
+ {id:"kerala-classic",e:"🌴",title:"Kerala Classic",sub:"Kochi · Munnar · Thekkady · Alappuzha · Varkala",best:"9-3",t:"beach hills honeymoon family",plan:[
+  ["s:kl:Kochi","Fort Kochi, Chinese fishing nets, Jew Town, evening Kathakali show."],
+  ["s:kl:Munnar","Drive ~4 h through tea country. Sunset at a viewpoint."],
+  ["s:kl:Munnar","Eravikulam National Park, Mattupetty Dam, Top Station."],
+  ["s:kl:Thekkady","Drive ~3 h. Spice plantation tour, evening Periyar boat ride."],
+  ["s:kl:Alappuzha","Drive ~4 h. Board an overnight houseboat on the backwaters."],
+  ["s:kl:Varkala","Drive ~3 h. Cliff-top beach and sunset."],
+  ["s:kl:Varkala","Beach morning, then fly out from Thiruvananthapuram (TRV)."]]},
+ {id:"goa-getaway",e:"🏖️",title:"Goa Getaway",sub:"North Goa · Old Goa · South Goa",best:"11-2",t:"beach honeymoon",plan:[
+  ["s:ga:North Goa","Arrive. Baga or Calangute beach, Fort Aguada at sunset."],
+  ["s:ga:North Goa","Chapora Fort, Anjuna (flea market on Wednesdays), Vagator."],
+  ["s:ga:Old Goa & Panaji","Basilica of Bom Jesus, Fontainhas walk, Mandovi river cruise."],
+  ["s:ga:South Goa","Palolem beach day, then fly out."]]},
+ {id:"ladakh-road",e:"🏜️",title:"Ladakh High Passes",sub:"Leh · Nubra · Pangong",best:"6-9",t:"hills adventure",plan:[
+  ["s:ladakh:Leh","Arrive and rest. No exertion today; let your body acclimatise."],
+  ["s:ladakh:Leh","Easy day: Shanti Stupa, Leh Palace, the market."],
+  ["s:ladakh:Leh","Thiksey and Hemis monasteries, Magnetic Hill."],
+  ["s:ladakh:Nubra Valley","Cross Khardung La. Hunder sand dunes in the evening."],
+  ["s:ladakh:Pangong Tso","Drive via the Shyok road (~6 h). Lakeside camp."],
+  ["s:ladakh:Pangong Tso","Sunrise at the lake, back to Leh via Chang La."],
+  ["s:ladakh:Leh","Buffer day for weather or road closures."],
+  ["s:ladakh:Leh","Fly out on a morning flight."]]},
+ {id:"himachal-hills",e:"🏔️",title:"Himachal Hills",sub:"Shimla · Manali · Dharamshala",best:"3-6",t:"hills adventure family",plan:[
+  ["s:hp:Shimla","Toy train from Kalka. Evening on the Ridge and Mall Road."],
+  ["s:hp:Shimla","Jakhu Temple; day trip to Kufri."],
+  ["s:hp:Manali","Long drive, about 8 h."],
+  ["s:hp:Manali","Solang Valley, Atal Tunnel to Sissu."],
+  ["s:hp:Manali","Hadimba Temple and Old Manali cafés."],
+  ["s:hp:Dharamshala","Drive ~6 h. Evening in McLeod Ganj."],
+  ["s:hp:Dharamshala","Triund trek or Dalai Lama Temple; fly out of Kangra (DHM)."]]},
+ {id:"spiritual-ganga",e:"🪔",title:"Ganga & Buddha Trail",sub:"Varanasi · Bodh Gaya · Nalanda · Patna",best:"10-3",t:"pilgrimage heritage",plan:[
+  ["s:up:Varanasi","Arrive. Evening Ganga Aarti at Dashashwamedh Ghat."],
+  ["s:up:Varanasi","Sunrise boat ride, Kashi Vishwanath, afternoon at Sarnath."],
+  ["s:br:Bodh Gaya","Drive ~5 h. Mahabodhi Temple at dusk."],
+  ["s:br:Nalanda & Rajgir","Nalanda ruins, Vishwa Shanti Stupa ropeway."],
+  ["s:br:Patna","Bihar Museum, Takht Sri Patna Sahib; fly out from Patna."]]},
+ {id:"northeast-meghalaya",e:"🌧️",title:"Meghalaya & Kaziranga",sub:"Guwahati · Shillong · Sohra · Dawki · Kaziranga",best:"11-4",t:"hills wildlife adventure",plan:[
+  ["s:as:Guwahati","Kamakhya Temple, sunset cruise on the Brahmaputra."],
+  ["s:ml:Shillong","Drive ~3 h. Ward's Lake, Police Bazaar."],
+  ["s:ml:Sohra (Cherrapunji)","Nohkalikai Falls, Mawsmai Cave."],
+  ["s:ml:Sohra (Cherrapunji)","Trek down to the double-decker living root bridge."],
+  ["s:ml:Dawki & Mawlynnong","Boat on the clear Umngot River; Mawlynnong village."],
+  ["s:as:Kaziranga","Long drive, about 7 h via Guwahati."],
+  ["s:as:Kaziranga","Morning jeep safari, then about 5 h back to Guwahati (GAU)."]]},
+ {id:"darjeeling-sikkim",e:"🚂",title:"Darjeeling & Sikkim",sub:"Darjeeling · Gangtok · Pelling",best:"3-5",t:"hills honeymoon family",plan:[
+  ["s:wb:Darjeeling","Fly to Bagdogra, drive ~3 h. Evening at Chowrasta."],
+  ["s:wb:Darjeeling","Tiger Hill sunrise, Batasia Loop, tea estate, toy train ride."],
+  ["s:sk:Gangtok","Drive ~4 h. Evening on MG Marg."],
+  ["s:sk:Gangtok","Tsomgo Lake (permit needed); Nathula if open."],
+  ["s:sk:Pelling","Drive ~5 h. Kanchenjunga views at sunset."],
+  ["s:sk:Pelling","Pemayangtse Monastery, Skywalk, Rabdentse ruins."],
+  ["s:sk:Pelling","Drive to Bagdogra (~5 h) and fly out."]]},
+ {id:"tamil-temples",e:"🛕",title:"Temples of Tamil Nadu",sub:"Chennai · Mahabalipuram · Thanjavur · Madurai · Kanyakumari",best:"11-2",t:"pilgrimage heritage",plan:[
+  ["s:tn:Chennai","Kapaleeshwarar Temple, Government Museum, Marina Beach at dusk."],
+  ["s:tn:Mahabalipuram","Shore Temple, Pancha Rathas, Arjuna's Penance."],
+  ["s:tn:Thanjavur","Drive ~6 h. Brihadeeswarar Temple at sunset."],
+  ["s:tn:Madurai","Drive ~3.5 h. Meenakshi Temple night ceremony."],
+  ["s:tn:Kanyakumari","Drive ~4.5 h. Sunset at the southern tip."],
+  ["s:tn:Kanyakumari","Sunrise, Vivekananda Rock; fly out via Thiruvananthapuram."]]},
+ {id:"andaman-islands",e:"🐠",title:"Andaman Islands",sub:"Sri Vijaya Puram · Havelock · Neil",best:"10-5",t:"beach honeymoon adventure",plan:[
+  ["s:an:Sri Vijaya Puram","Arrive. Cellular Jail and its light show."],
+  ["s:an:Havelock (Swaraj Dweep)","Ferry ~2 h. Sunset at Radhanagar Beach."],
+  ["s:an:Havelock (Swaraj Dweep)","Snorkelling at Elephant Beach or a scuba dive."],
+  ["s:an:Neil (Shaheed Dweep)","Ferry ~1 h. Natural Bridge, Laxmanpur sunset."],
+  ["s:an:Sri Vijaya Puram","Ferry back. Afternoon on Ross Island."],
+  ["s:an:Sri Vijaya Puram","Corbyn's Cove, then fly out."]]},
+ {id:"mysuru-coorg",e:"☕",title:"Mysuru & Coorg",sub:"Bengaluru · Mysuru · Coorg",best:"10-3",t:"hills heritage family",plan:[
+  ["s:ka:Bengaluru","Lalbagh, Cubbon Park, Bangalore Palace."],
+  ["s:ka:Mysuru","Drive ~3.5 h. Mysore Palace, Brindavan Gardens at dusk."],
+  ["s:ka:Mysuru","Chamundi Hills, Devaraja Market."],
+  ["s:ka:Coorg (Kodagu)","Drive ~3 h. Coffee estate stay, Raja's Seat sunset."],
+  ["s:ka:Coorg (Kodagu)","Abbey Falls, Dubare elephant camp, drive back (~6 h)."]]},
+ {id:"dubai-abudhabi",e:"🏙️",title:"Dubai & Abu Dhabi",sub:"Dubai · Abu Dhabi",best:"11-3",t:"family",plan:[
+  ["c:ae:Dubai","Dubai Mall, fountain show, Burj Khalifa at sunset."],
+  ["c:ae:Dubai","Afternoon desert safari with dinner."],
+  ["c:ae:Dubai","Old Dubai: abra ride across the creek, gold and spice souks."],
+  ["c:ae:Abu Dhabi","Sheikh Zayed Grand Mosque, Louvre Abu Dhabi."],
+  ["c:ae:Dubai","Beach and shopping, then fly home."]]},
+ {id:"thailand-beaches",e:"🛕",title:"Bangkok & Beaches",sub:"Bangkok · Phuket · Krabi",best:"11-2",t:"beach honeymoon family",plan:[
+  ["c:th:Bangkok","Grand Palace, Wat Pho, Wat Arun at sunset."],
+  ["c:th:Bangkok","Chatuchak Market (weekends), river boats, rooftop dinner."],
+  ["c:th:Phuket & Krabi","Fly ~1.5 h. Beach sunset."],
+  ["c:th:Phuket & Krabi","Phi Phi Islands boat tour."],
+  ["c:th:Phuket & Krabi","Railay Beach by longtail boat."],
+  ["c:th:Phuket & Krabi","Fly home."]]},
+ {id:"bali-honeymoon",e:"🌺",title:"Bali Escape",sub:"Seminyak · Uluwatu · Ubud",best:"4-10",t:"beach honeymoon",plan:[
+  ["c:id:Bali","Arrive. Sunset in Seminyak."],
+  ["c:id:Bali","Uluwatu Temple and the Kecak fire dance."],
+  ["c:id:Bali","Move to Ubud. Rice terraces and the monkey forest."],
+  ["c:id:Bali","Mount Batur sunrise trek."],
+  ["c:id:Bali","Day trip to Nusa Penida."],
+  ["c:id:Bali","Spa morning, then fly home."]]},
+ {id:"singapore-family",e:"🦁",title:"Singapore with Kids",sub:"Marina Bay · Sentosa",best:"2-4",t:"family",plan:[
+  ["c:sg:Singapore","Marina Bay, Gardens by the Bay light show."],
+  ["c:sg:Singapore","Sentosa and Universal Studios."],
+  ["c:sg:Singapore","Little India, Chinatown, dinner at a hawker centre."],
+  ["c:sg:Singapore","Jewel Changi waterfall before your flight."]]},
+ {id:"swiss-alps",e:"🏔️",title:"Swiss Alps",sub:"Lucerne · Interlaken · Zermatt",best:"6-9",t:"hills honeymoon family",plan:[
+  ["c:ch2:Lucerne","Land in Zurich, train ~1 h. Chapel Bridge and old town."],
+  ["c:ch2:Lucerne","Mount Titlis day trip."],
+  ["c:ch2:Interlaken","Train ~2 h. Harder Kulm at sunset."],
+  ["c:ch2:Interlaken","Jungfraujoch, the Top of Europe."],
+  ["c:ch2:Interlaken","Lauterbrunnen valley and Grindelwald."],
+  ["c:ch2:Zermatt","Train ~2.5 h. First Matterhorn views."],
+  ["c:ch2:Zermatt","Gornergrat railway, then train to Zurich and fly home."]]},
+ {id:"japan-first",e:"🗼",title:"Japan First Timer",sub:"Tokyo · Kyoto · Osaka",best:"3-5",t:"heritage family",plan:[
+  ["c:jp:Tokyo","Shibuya Crossing and Shinjuku at night."],
+  ["c:jp:Tokyo","Senso-ji in the morning, teamLab in the afternoon."],
+  ["c:jp:Tokyo","Mount Fuji day trip."],
+  ["c:jp:Kyoto","Shinkansen ~2 h 15 m. Fushimi Inari gates."],
+  ["c:jp:Kyoto","Kinkaku-ji and the Arashiyama bamboo grove."],
+  ["c:jp:Osaka","Osaka Castle, Dotonbori street food at night."],
+  ["c:jp:Osaka","Fly home from Kansai (KIX)."]]},
+ {id:"europe-classic",e:"🏰",title:"Europe in 10 Days",sub:"Paris · Swiss Alps · Venice · Florence · Rome",best:"4-6",t:"heritage honeymoon",plan:[
+  ["c:fr:Paris","Arrive. Seine cruise and the Eiffel Tower at night."],
+  ["c:fr:Paris","Louvre, Montmartre, Sacré-Cœur."],
+  ["c:fr:Paris","Day trip to Versailles."],
+  ["c:ch2:Interlaken","Train ~6 h. Evening by the lakes."],
+  ["c:ch2:Interlaken","Jungfraujoch."],
+  ["c:ch2:Lucerne","Mount Titlis, Chapel Bridge."],
+  ["c:it:Venice","Train ~6 h. Grand Canal at dusk."],
+  ["c:it:Florence","Train 2 h. Duomo climb, Uffizi Gallery."],
+  ["c:it:Rome","Train 1.5 h. Colosseum, Trevi Fountain."],
+  ["c:it:Rome","Vatican Museums, then fly home."]]}
+];
+
+/* ---------- festivals: [month, name, emoji, when, link, place, note] ---------- */
+const FEST=[
+ [1,"Uttarayan Kite Festival","🪁","Jan 14","state-gj","Ahmedabad, Gujarat","Rooftops fill with kites from dawn to dusk."],
+ [1,"Pongal","🍚","Mid-January, 4 days","state-tn","Tamil Nadu","Harvest festival with kolam art; jallikattu near Madurai."],
+ [1,"Republic Day Parade","🇮🇳","Jan 26","state-dl","Kartavya Path, New Delhi","Book parade seats online in advance."],
+ [1,"Jaipur Literature Festival","📚","Late January","state-rj","Jaipur","Register online before you go."],
+ [1,"Bikaner Camel Festival","🐪","January","state-rj","Bikaner, Rajasthan","Camel races, folk dances and decorated camels."],
+ [1,"Dubai Shopping Festival","🛍️","Mid-Dec to Jan","country-ae","Dubai","Sales, fireworks and free concerts."],
+ [2,"Goa Carnival","🎭","Feb–Mar, before Lent","state-ga","Panaji & Margao","Street parades with floats and music."],
+ [2,"Taj Mahotsav","🕌","Feb 18–27","state-up","Agra","Crafts, food and folk shows near the Taj."],
+ [2,"Khajuraho Dance Festival","💃","Late February","state-mp","Khajuraho","Classical dance with the temples as backdrop."],
+ [2,"Rio Carnival","🎭","Feb–Mar","country-br2","Rio de Janeiro","Samba parades at the Sambadrome."],
+ [3,"Holi","🎨","March (full moon)","state-up","Mathura–Vrindavan","Celebrations here run for about a week."],
+ [3,"Hola Mohalla","⚔️","March, day after Holi","state-pb","Anandpur Sahib","Sikh martial arts displays and langars."],
+ [3,"Tulip Festival","🌷","Late Mar – Apr","state-jk","Srinagar","Asia's largest tulip garden in bloom."],
+ [3,"Cherry Blossom (Sakura)","🌸","Late Mar – early Apr","country-jp","Tokyo & Kyoto","Peak bloom lasts about a week; follow the forecasts."],
+ [4,"Baisakhi","🌾","Apr 13–14","state-pb","Amritsar","Golden Temple celebrations and bhangra."],
+ [4,"Rongali Bihu","🥁","Mid-April","state-as","Assam","Assamese New Year with Bihu dance."],
+ [4,"Thrissur Pooram","🐘","Apr–May","state-kl","Thrissur, Kerala","Caparisoned elephants and huge fireworks."],
+ [4,"Songkran","💦","Apr 13–15","country-th","Thailand","Nationwide water fight for Thai New Year."],
+ [4,"Keukenhof Tulips","🌷","Mid-Mar – mid-May","country-nl","Near Amsterdam","Book timed entry tickets online."],
+ [5,"Buddha Purnima","☸️","Apr–May (full moon)","state-br","Bodh Gaya","Prayers and lamps at the Mahabodhi Temple."],
+ [5,"Ooty Flower Show","🌸","May","state-tn","Ooty","At the Government Botanical Garden."],
+ [6,"Hemis Festival","🎭","June–July","state-ladakh","Hemis Monastery, Ladakh","Masked cham dances in the monastery courtyard."],
+ [6,"Ambubachi Mela","🛕","June","state-as","Kamakhya Temple, Guwahati","One of the biggest gatherings in the Northeast."],
+ [7,"Rath Yatra","🛞","June–July","state-od","Puri","Giant chariots pulled through the streets."],
+ [7,"Amarnath Yatra","🏔️","July–August","state-jk","Pahalgam & Baltal","Registration and a health certificate are mandatory."],
+ [8,"Nehru Trophy Boat Race","🚣","2nd Saturday of August","state-kl","Alappuzha","Snake boat races on Punnamada Lake."],
+ [8,"Onam","🌼","Aug–Sep","state-kl","Kerala","Flower carpets and the Onam sadya feast."],
+ [8,"Janmashtami","🦚","Aug–Sep","state-up","Mathura–Vrindavan","Midnight celebrations of Krishna's birth."],
+ [8,"Edinburgh Fringe","🎭","August","country-uk2","Edinburgh","The world's largest arts festival."],
+ [8,"Great Migration","🦓","Jul–Oct","country-ke","Maasai Mara","River crossings peak in August and September."],
+ [9,"Ganesh Chaturthi","🐘","Aug–Sep, 10 days","state-mh","Mumbai","Huge pandals and immersion processions."],
+ [9,"Ziro Music Festival","🎶","September","state-ar","Ziro","Outdoor music in a valley of rice fields."],
+ [9,"Oktoberfest","🍺","Late Sep – early Oct","country-de","Munich","Book stays months ahead."],
+ [10,"Durga Puja","🪔","Sep–Oct","state-wb","Kolkata","Pandal-hopping all night."],
+ [10,"Mysuru Dasara","👑","Sep–Oct","state-ka","Mysuru","Palace lit with about 100,000 bulbs; Jamboo Savari procession."],
+ [10,"Kullu Dussehra","🎉","October","state-hp","Kullu, Himachal","Starts on Vijayadashami and runs for a week."],
+ [10,"Bastar Dussehra","🌿","Jul–Oct, 75 days","state-cg","Jagdalpur","One of the world's longest festivals."],
+ [11,"Diwali & Deepotsav","🪔","Oct–Nov","state-up","Ayodhya & all of India","Ayodhya lights up the Saryu ghats with lakhs of diyas."],
+ [11,"Pushkar Camel Fair","🐫","Oct–Nov","state-rj","Pushkar","Book desert camps months ahead."],
+ [11,"Dev Deepawali","✨","November (Kartik full moon)","state-up","Varanasi","Every ghat lit with diyas."],
+ [11,"Chhath Puja","🌅","Oct–Nov","state-br","Patna","Offerings to the setting and rising sun."],
+ [11,"Guru Nanak Jayanti","🙏","November (Kartik full moon)","state-pb","Amritsar","The Golden Temple is lit up."],
+ [11,"Rann Utsav","⚪","Nov – Feb","state-gj","Kutch","Tent city on the white salt desert."],
+ [11,"Day of the Dead","💀","Nov 1–2","country-mx","Mexico","Altars, marigolds and parades."],
+ [12,"Hornbill Festival","🪶","Dec 1–10","state-nl","Kohima","Book stays months ahead."],
+ [12,"Konark Dance Festival","💃","Dec 1–5","state-od","Konark","Classical dance at the Sun Temple."],
+ [12,"Chennai Music Season","🎻","Dec – Jan","state-tn","Chennai","Carnatic concerts across the city."],
+ [12,"Christmas & New Year","🎄","Dec 24 – Jan 1","state-ga","Goa","Midnight mass and beach parties; book early."],
+ [12,"Kochi-Muziris Biennale","🎨","Dec – Mar, every 2 years","state-kl","Kochi","India's biggest contemporary art show."],
+ [12,"Christmas Markets","🎄","Late Nov – Dec","country-de","Germany","Stalls and mulled drinks in every old town."],
+ [12,"New Year's Eve Fireworks","🎆","Dec 31","country-au","Sydney Harbour","Claim a harbour spot early in the day."]
+];
+
+/* ---------- safety: one practical note per state ---------- */
+const SAFE={
+ jk:"Check road and weather updates before driving; snow can shut the Jammu–Srinagar highway and Gulmarg roads in winter. Hire shikaras and ponies at posted rates.",
+ ladakh:"Altitude sickness is the main risk. Rest 48 hours in Leh, drink plenty of water, skip alcohol, and descend if headache or breathlessness gets worse.",
+ hp:"Landslides close roads in monsoon (Jul–Sep). Don't trek alone, and register with the local police for high treks.",
+ pb:"Cover your head and remove shoes at gurdwaras. Watch your belongings in the crowd at the Wagah ceremony.",
+ ch:"Very safe and well policed. Traffic rules are enforced strictly, including helmets for both riders.",
+ hr:"Use registered cabs for late-night travel around Gurugram.",
+ dl:"Use prepaid taxi booths or app cabs from the airport and stations. Ignore touts who say your hotel is closed. Air quality is poor Nov–Jan; carry a mask.",
+ uk:"Raft only with licensed operators wearing life jackets. Char Dham roads see landslides in monsoon; build in buffer days.",
+ up:"Only buy Taj tickets from the official counter or website. At Varanasi ghats, agree boat prices first and be wary of unsolicited guides.",
+ rj:"Summer (Apr–Jun) heat can pass 45°C; avoid midday sightseeing. Be careful of gem-shop and 'export business' scams.",
+ gj:"Gujarat is a dry state; liquor needs a permit. The Rann is very cold at night in winter.",
+ mh:"Avoid local trains at rush hour. In monsoon, stay off sea walls and slippery fort treks.",
+ ga:"Swim only at lifeguard-flagged beaches; currents are strong in monsoon. Wear a helmet on rented scooters and keep your licence handy.",
+ dd:"Sea currents can be strong; swim at guarded beaches only.",
+ mp:"Follow your safari guide's instructions and stay in the vehicle. Summer is very hot.",
+ cg:"Check local advisories before visiting interior Bastar, and travel by day.",
+ br:"Book trains in advance and keep valuables close in crowded stations. Use registered guides at Bodh Gaya.",
+ jh:"Don't swim at waterfalls; pools are deep and rocks are slippery. Travel by day in rural areas.",
+ wb:"Hire Sundarbans boats from licensed operators only. Hill roads to Darjeeling can close in heavy monsoon rain.",
+ od:"Puri beach has strong currents; swim only where lifeguards are present. Respect temple rules on photography.",
+ an:"Snorkel and dive only with certified operators, and wear a life jacket. Never try to visit tribal reserve areas; it is illegal.",
+ sk:"Permits are needed for Tsomgo, Nathula and North Sikkim. Landslides are common Jun–Sep; keep buffer days. Plastic bottles are restricted.",
+ as:"Kaziranga safaris run in fixed zones; stay inside the jeep. Floods affect the state Jun–Sep.",
+ ml:"Trails to root bridges are steep and slippery after rain; wear good shoes. Hire boats at Dawki with life jackets.",
+ ar:"Carry your Inner Line Permit at all times. Roads to Tawang can be closed by snow or landslides; keep spare days.",
+ nl:"Carry your Inner Line Permit. Respect village customs; ask before photographing people.",
+ mn:"Check the current travel advisory before planning, and carry your Inner Line Permit.",
+ mz:"Carry your Inner Line Permit. Mizoram is a dry state; alcohol rules are strict.",
+ tr:"Travel by day on rural roads, and carry ID near border areas.",
+ ap:"Book Tirumala darshan only on the official TTD site. Dress codes apply at the temple.",
+ ts:"Use app cabs at night. Old City lanes are crowded; keep valuables close.",
+ ka:"Hampi boulders are slippery; climb with care at sunset. Coorg roads are winding and misty in monsoon.",
+ kl:"Book government-approved houseboats only. Carry leech socks for monsoon treks. Sea is rough Jun–Aug; follow beach flags.",
+ tn:"Dress modestly for temples; many need shoulders and knees covered. Marina Beach has dangerous currents; don't swim there.",
+ py:"Swim only at guarded beaches; Promenade Beach is for walking, not swimming.",
+ ld:"An entry permit is required for every visitor. Medical facilities are limited; carry your medicines."
+};
+/* ---------- emergency numbers abroad + Indian mission ---------- */
+const EMG={
+ jp:["110 police · 119 ambulance & fire","Embassy of India, Tokyo"],th:["191 police · 1669 ambulance · 1155 tourist police","Embassy of India, Bangkok"],
+ sg:["999 police · 995 ambulance & fire","High Commission of India, Singapore"],ae:["999 police · 998 ambulance","Embassy of India, Abu Dhabi · Consulate in Dubai"],
+ id:["112 emergency · 110 police","Embassy of India, Jakarta · Consulate in Bali"],vn:["113 police · 115 ambulance","Embassy of India, Hanoi"],
+ np:["100 police · 102 ambulance · 1144 tourist police","Embassy of India, Kathmandu"],bt:["113 police · 112 ambulance","Embassy of India, Thimphu"],
+ lk:["119 police · 1990 ambulance · 1912 tourist hotline","High Commission of India, Colombo"],mv:["119 police · 102 ambulance","High Commission of India, Malé"],
+ fr:["112 emergency","Embassy of India, Paris"],it:["112 emergency","Embassy of India, Rome"],ch2:["112 emergency · 117 police · 144 ambulance","Embassy of India, Bern"],
+ uk2:["999 or 112","High Commission of India, London"],es:["112 emergency","Embassy of India, Madrid"],gr:["112 emergency","Embassy of India, Athens"],
+ nl:["112 emergency","Embassy of India, The Hague"],tr2:["112 emergency","Embassy of India, Ankara"],de:["112 emergency · 110 police","Embassy of India, Berlin"],
+ eg:["122 police · 123 ambulance · 126 tourist police","Embassy of India, Cairo"],ke:["999 or 112","High Commission of India, Nairobi"],
+ tz:["112 emergency","High Commission of India, Dar es Salaam"],za:["10111 police · 10177 ambulance · 112 from mobiles","High Commission of India, Pretoria"],
+ ma:["19 police · 15 ambulance","Embassy of India, Rabat"],mu:["112 police · 114 ambulance","High Commission of India, Port Louis"],
+ sc:["999 emergency","High Commission of India, Victoria"],us:["911","Embassy of India, Washington DC · consulates in major cities"],
+ ca:["911","High Commission of India, Ottawa · consulates in Toronto and Vancouver"],mx:["911","Embassy of India, Mexico City"],
+ br2:["190 police · 192 ambulance","Embassy of India, Brasília"],pe:["105 police · 106 ambulance","Embassy of India, Lima"],
+ ar2:["911 police · 107 ambulance","Embassy of India, Buenos Aires"],au:["000 (112 from mobiles)","High Commission of India, Canberra · consulates in Sydney and Melbourne"],
+ nz:["111","High Commission of India, Wellington"],fj:["917 police · 911 ambulance & fire","High Commission of India, Suva"]
+};
+const HELPLINES=[["🚨","112","All emergencies (police, fire, ambulance)"],["🚑","108","Ambulance in most states"],["👩","1091","Women's helpline"],["👩","181","Women's helpline in many states"],
+ ["🧳","1363","Tourist helpline, 24×7, many languages (also 1800-11-1363)"],["🚆","139","Rail Madad: train complaints and help"],["💻","1930","Cyber and payment fraud"],["🧒","1098","Child helpline"]];
+
+/* ---------- 2027 long weekends (central government holidays, Delhi list) ----------
+   h: holidays in the range, l: suggested leave days */
+const LW=[
+ {e:"🎆",t:"New Year weekend",s:"2027-01-01",x:"2027-01-03",h:{"2027-01-01":"New Year's Day"},l:[],n:"New Year's Day isn't a gazetted holiday, but many offices close. Check yours."},
+ {e:"🇮🇳",t:"Republic Day",s:"2027-01-23",x:"2027-01-26",h:{"2027-01-26":"Republic Day"},l:["2027-01-25"]},
+ {e:"🎨",t:"Holi & Good Friday",s:"2027-03-20",x:"2027-03-28",h:{"2027-03-23":"Holi","2027-03-26":"Good Friday"},l:["2027-03-22","2027-03-24","2027-03-25"],n:"Short version: Sat 20 – Tue 23 Mar with 1 leave, or Good Friday weekend (26–28 Mar) with none."},
+ {e:"🙏",t:"Ram Navami & Mahavir Jayanti",s:"2027-04-15",x:"2027-04-19",h:{"2027-04-15":"Ram Navami","2027-04-19":"Mahavir Jayanti"},l:["2027-04-16"],n:"The best deal of 2027: 5 days for 1 leave."},
+ {e:"🌙",t:"Bakrid & Buddha Purnima",s:"2027-05-15",x:"2027-05-23",h:{"2027-05-17":"Id-ul-Zuha (Bakrid)","2027-05-20":"Buddha Purnima"},l:["2027-05-18","2027-05-19","2027-05-21"],n:"Short versions: Bakrid weekend 15–17 May with no leave, or 20–23 May with 1 leave. Bakrid depends on the moon."},
+ {e:"🦚",t:"Janmashtami",s:"2027-08-21",x:"2027-08-25",h:{"2027-08-25":"Janmashtami"},l:["2027-08-23","2027-08-24"]},
+ {e:"🪔",t:"Gandhi Jayanti to Dussehra",s:"2027-10-02",x:"2027-10-10",h:{"2027-10-02":"Gandhi Jayanti","2027-10-09":"Dussehra"},l:["2027-10-04","2027-10-05","2027-10-06","2027-10-07","2027-10-08"],n:"Both holidays fall on Saturdays, so this one costs 5 leaves. Perfect for Durga Puja and Dasara."},
+ {e:"🪔",t:"Diwali",s:"2027-10-29",x:"2027-11-02",h:{"2027-10-29":"Diwali"},l:["2027-11-01","2027-11-02"],n:"Diwali weekend alone (29–31 Oct) needs no leave."},
+ {e:"🎄",t:"Christmas to New Year",s:"2027-12-25",x:"2028-01-02",h:{"2027-12-25":"Christmas","2028-01-01":"New Year's Day"},l:["2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"]}
+];
+
+/* ---------- permits ---------- */
+const PERMITS=[
+ {e:"🌄",n:"Arunachal Pradesh",st:"ar",k:"Inner Line Permit (ILP)",who:"All Indians who don't live in Arunachal. Foreigners need a Protected Area Permit.",
+  how:"Apply online on the state's e-ILP portal before travel, or at liaison offices in Delhi, Kolkata and Guwahati.",url:"https://eilp.arunachal.gov.in",ul:"e-ILP portal"},
+ {e:"🪶",n:"Nagaland",st:"nl",k:"Inner Line Permit (ILP)",who:"All non-resident Indians.",how:"Apply online before travel. A facilitation counter at Dimapur airport has also issued tourist ILPs.",url:"https://ilp.nagaland.gov.in",ul:"Nagaland ILP portal"},
+ {e:"⛰️",n:"Mizoram",st:"mz",k:"Inner Line Permit (ILP)",who:"All non-resident Indians.",how:"Apply online, or get one on arrival at Lengpui Airport. Temporary permits last 15 days and can be extended.",url:"https://ilp.mizoram.gov.in",ul:"Mizoram ILP portal"},
+ {e:"🛶",n:"Manipur",st:"mn",k:"Inner Line Permit (ILP)",who:"All non-resident Indians.",how:"Apply online before you travel. A tourist permit is valid for up to 30 days.",url:"https://manipurilponline.mn.gov.in",ul:"Manipur ILP portal"},
+ {e:"🏜️",n:"Ladakh",st:"ladakh",k:"Environment fee receipt",who:"Indians no longer need an ILP, but must carry the paid fee receipt for Nubra, Pangong, Tso Moriri and Turtuk. Foreigners need a Protected Area Permit.",
+  how:"Register and pay online, choosing every circuit you plan to visit, then print the receipt. About ₹400 environment fee plus ₹20 a day wildlife fee. Hanle may need extra clearance.",url:"https://lahdclehpermit.in",ul:"LAHDC permit portal"},
+ {e:"🏔️",n:"Sikkim",st:"sk",k:"Area permits",who:"Indians need permits for Tsomgo Lake, Nathula, North Sikkim (Lachung, Lachen, Yumthang, Gurudongmar) and Zuluk. Foreigners need a permit just to enter Sikkim.",
+  how:"Your registered tour operator arranges them in Gangtok. Carry a photo ID such as Voter ID, passport or driving licence, plus passport photos. Nathula and North Sikkim may close for weather.",url:"",ul:""},
+ {e:"🐚",n:"Lakshadweep",st:"ld",k:"Entry permit",who:"Every visitor, Indian or foreign.",how:"Usually arranged with an approved tour package or resort booking, with police verification. Apply well ahead.",url:"https://epermit.utl.gov.in",ul:"Lakshadweep e-permit"},
+ {e:"🏞️",n:"Rohtang Pass (Himachal)",st:"hp",k:"Vehicle permit",who:"Vehicles going up to Rohtang Pass from Manali. Daily numbers are capped.",how:"Book online a few days ahead. The Atal Tunnel route to Lahaul has separate rules; check before you go.",url:"https://rohtangpermits.hp.gov.in",ul:"Rohtang permit portal"},
+ {e:"🛕",n:"Char Dham (Uttarakhand)",st:"uk",k:"Pilgrim registration",who:"Everyone visiting Yamunotri, Gangotri, Kedarnath and Badrinath.",how:"Register online before travel and carry the registration slip.",url:"https://registrationandtouristcare.uk.gov.in",ul:"Uttarakhand registration"},
+ {e:"🏔️",n:"Amarnath Yatra (J&K)",st:"jk",k:"Yatra registration",who:"Every pilgrim. A compulsory health certificate from an authorised doctor is required.",how:"Register through the Shri Amarnathji Shrine Board when registration opens, usually in spring.",url:"https://jksasb.nic.in",ul:"Shrine Board site"},
+ {e:"🇧🇹",n:"Bhutan",st:"c:bt",k:"Entry permit + daily fee",who:"Indians need no visa but need an entry permit and pay a Sustainable Development Fee per night.",
+  how:"Get the permit at Paro airport or the Phuentsholing border with a passport or Voter ID. Check the current fee before you go.",url:"",ul:""},
+ {e:"🐠",n:"Andaman Islands",st:"an",k:"No permit for Indians",who:"Indians can visit the main tourist islands freely.",how:"Tribal reserve areas are strictly off-limits for everyone.",url:"",ul:""},
+ {e:"🌧️",n:"Meghalaya",st:"ml",k:"No ILP",who:"No Inner Line Permit is needed.",how:"Meghalaya has been moving towards registering visitors; check the latest rules before you go.",url:"",ul:""}
+];
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("yatra_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("yatra_"+k,JSON.stringify(v))}catch(e){}}};
+function months(r){const[a,b]=r.split("-").map(Number);return MONTHS[a-1]+" – "+MONTHS[b-1]}
+function inSeason(r,m){const[a,b]=r.split("-").map(Number);return a<=b?(m>=a&&m<=b):(m>=a||m<=b)}
+const stateById=id=>STATES.find(s=>s[0]===id);
+function findCountry(id){for(const ct of WORLD){const c=ct.c.find(x=>x[0]===id);if(c)return{ct,c}}return null}
+let saved=store.get("saved",[]);
+let region=store.get("region","All");
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)}
+
+/* ---- travel maths (straight-line distance → rough times) ---- */
+let fromCity=store.get("from","Delhi");if(!FROM[fromCity])fromCity="Delhi";
+function km(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const hrs=h=>h<1?Math.round(h*60)+" min":(h<10?(Math.round(h*2)/2):Math.round(h))+" h";
+const kmFmt=n=>Math.round(n/10)*10>=1000?(Math.round(n/50)*50).toLocaleString("en-IN")+" km":Math.round(n/10)*10+" km";
+function fromSelect(){return `<label class="fromrow" for="fromSel">📍 From
+  <select id="fromSel">${Object.keys(FROM).map(c=>`<option ${c===fromCity?"selected":""}>${c}</option>`).join("")}</select></label>`}
+function reachIndia(s){
+  const x=SX[s[0]],d=km(FROM[fromCity],x.ll),road=d*1.3;
+  const air=[...new Set(s[10].filter(c=>c[2]).map(c=>c[2]))];
+  let lines=[];
+  if(d<60)lines.push(["🏠",`You're already here or very close by.`]);
+  else{
+    lines.push(["📏",`About <b>${kmFmt(d)}</b> from ${fromCity} as the crow flies (≈ ${kmFmt(road)} by road or rail).`]);
+    if(d>=250)lines.push(["✈️",`Flight: about <b>${hrs(d/750+.6)}</b> non-stop${air.length?` · airports: ${air.join(", ")}`:""}.`]);
+    if(x.rail!==0&&d>=120)lines.push(["🚆",`Train: about <b>${hrs(road/75)}–${hrs(road/55)}</b>, depending on the train.`]);
+    if(road<900)lines.push(["🚗",`Drive: about <b>${hrs(road/50)}</b>.`]);
+  }
+  lines.push(["🛤️",`Railheads: ${esc(x.rh)}.`]);
+  return `<div class="card reach">${fromSelect()}${lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")}
+    <p class="note">Times are estimates from distance. Check IRCTC and airline sites for actual schedules.</p></div>`;
+}
+function reachWorld(c){
+  const x=CX[c[0]],d=km(FROM[fromCity],x.ll);
+  return `<div class="card reach">${fromSelect()}
+    <div class="line"><span>📏</span><span>About <b>${kmFmt(d)}</b> from ${fromCity}.</span></div>
+    <div class="line"><span>✈️</span><span>Flying time about <b>${hrs(d/800+.8)}</b> non-stop. Many routes need one stop, which adds 2–6 h.</span></div>
+    <div class="line"><span>🎫</span><span>Typical return economy fare: around <b>${inr(x.fly)}</b> per person.</span></div>
+    ${x.land?`<div class="line"><span>🚌</span><span>${esc(x.land)}</span></div>`:""}
+    <p class="note">Fares and times are estimates. Book 6–10 weeks ahead for better prices.</p></div>`;
+}
+
+/* ---- tags ---- */
+const tagsOf=(kind,id)=>((kind==="s"?SX:CX)[id]||{t:""}).t.split(" ").filter(Boolean);
+const tagChips=list=>`<div class="tags">${list.map(t=>`<a class="tag" href="#type-${t}">${TYPES[t][0]} ${TYPES[t][1]}</a>`).join("")}</div>`;
+
+/* ---- itinerary refs → place, city key, link ---- */
+function refInfo(ref){
+  const[k,id,...rest]=ref.split(":");const name=rest.join(":");
+  if(k==="s"){const s=stateById(id);if(!s)return null;const i=s[10].findIndex(c=>c[0]===name);
+    return{city:s[10][i],key:"in:"+id+":"+i,href:"state-"+id,place:s[1],e:s[2],dest:"s:"+id}}
+  const f=findCountry(id);if(!f)return null;const i=f.c[6].findIndex(c=>c[0]===name);
+  return{city:f.c[6][i],key:"w:"+id+":"+i,href:"country-"+id,place:f.c[1],e:f.c[2],dest:"c:"+id};
+}
+const itinDays=it=>it.plan.length;
+function tripCard(it){return `<a class="tripcard" href="#trip-${it.id}"><span class="e">${it.e}</span><span class="daybadge">${itinDays(it)} DAYS</span><b>${esc(it.title)}</b><span>${esc(it.sub)}</span></a>`}
+function festCard(f){return `<a class="fest" href="#${f[4]}"><span class="e">${f[2]}</span><span style="min-width:0"><span class="when">${esc(f[3])}</span><b>${esc(f[1])}</b><span class="where">📍 ${esc(f[5])}</span><p>${esc(f[6])}</p></span></a>`}
+
+/* ---- external links ---- */
+const ext=(url,label)=>`<a class="extlink" href="${esc(url)}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
+const mapsQ=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const flightsQ=(a,b)=>"https://www.google.com/travel/flights?q="+encodeURIComponent("flights from "+a+" to "+b);
+function linksIndia(s){
+  const hub=(s[10].find(c=>c[2])||s[10][0])[0];const p=PERMITS.find(x=>x.st===s[0]);
+  return `<div class="linkgrid">
+    ${ext(flightsQ(fromCity,hub),"✈️ Flights to "+esc(hub))}
+    ${ext("https://www.irctc.co.in/nget/train-search","🚆 Book trains (IRCTC)")}
+    ${ext(mapsQ("hotels in "+s[1]),"🏨 Hotels in "+esc(s[1]))}
+    ${ext(mapsQ(s[1]+", India"),"🗺️ Map of "+esc(s[1]))}
+    ${p&&p.url?ext(p.url,"🛂 "+esc(p.ul)):""}
+  </div>`;
+}
+function linksWorld(c){
+  const hub=c[6][0][0];
+  return `<div class="linkgrid">
+    ${ext(flightsQ(fromCity,hub),"✈️ Flights to "+esc(hub))}
+    ${ext(mapsQ("hotels in "+hub),"🏨 Hotels in "+esc(hub))}
+    ${ext("https://www.mea.gov.in/indian-missions-abroad-new.htm","🏛️ Indian missions abroad")}
+    ${ext("https://www.madad.gov.in","🆘 MADAD consular help")}
+  </div>`;
+}
+/* ---- safety ---- */
+const telLink=n=>`<a class="num" href="tel:${n.replace(/[^0-9+]/g,"")}">${n}</a>`;
+function safetyIndia(s){
+  return `<div class="card safety"><p style="margin:0">⚠️ ${esc(SAFE[s[0]]||"")}</p>
+    <div class="contacts">${HELPLINES.slice(0,2).concat([HELPLINES[4],HELPLINES[2]]).map(h=>`<div class="contact"><span>${h[0]}</span>${telLink(h[1])}<span class="muted small">${esc(h[2])}</span></div>`).join("")}</div>
+    <a class="link" href="#safety">All helplines and safety tips ›</a></div>`;
+}
+function safetyWorld(c){
+  const m=EMG[c[0]];if(!m)return"";
+  return `<div class="card safety">
+    <div class="contacts"><div class="contact"><span>🚨</span><b class="num">${esc(m[0])}</b><span class="muted small">Local emergency numbers</span></div>
+    <div class="contact"><span>🇮🇳</span><b>${esc(m[1])}</b><span class="muted small">Contact for lost passports and emergencies</span></div></div>
+    <p class="note">Register on MADAD for consular help, and keep scans of your passport and visa on your phone.</p></div>`;
+}
+function permitCallout(stOrCountry){
+  const p=PERMITS.find(x=>x.st===stOrCountry);if(!p||/^No /.test(p.k))return"";
+  return `<a class="permitnote" href="#permits"><span class="e">🛂</span><span><b>${esc(p.k)} needed</b><span class="small">${esc(p.who)}</span></span><span class="go">›</span></a>`;
+}
+/* ---- long weekends ---- */
+const D=s=>new Date(s+"T00:00:00");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const fmtDay=s=>{const d=D(s);return DOW[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]};
+function lwDays(w){const out=[];for(let d=D(w.s);d<=D(w.x);d.setDate(d.getDate()+1))out.push(iso(d));return out}
+function lwFits(w){
+  const n=lwDays(w).length,m=D(w.s).getMonth()+1;
+  const trips=ITIN.filter(it=>itinDays(it)<=n&&inSeason(it.best,m)).sort((a,b)=>itinDays(b)-itinDays(a)).slice(0,3);
+  const states=STATES.filter(s=>inSeason(s[6],m)&&parseInt(s[7])<=n).sort(()=>.5-Math.random()).slice(0,Math.max(2,5-trips.length));
+  return trips.map(it=>`<a class="chip" href="#trip-${it.id}">${it.e} ${esc(it.title)} · ${itinDays(it)}d</a>`).concat(states.map(s=>`<a class="chip" href="#state-${s[0]}">${s[2]} ${esc(s[1])}</a>`)).join("");
+}
+function lwCard(w,compact){
+  const days=lwDays(w),today=iso(new Date()),past=w.x<today;
+  return `<article class="lw${past?" past":""}">
+    <div class="lw-h"><span class="e">${w.e}</span><span style="min-width:0"><b>${esc(w.t)}</b>
+      <span class="small muted">${fmtDay(w.s)} – ${fmtDay(w.x)}${past?" · over":""}</span></span>
+      <span class="lw-n"><b>${days.length}</b><small>days</small></span></div>
+    <div class="strip" role="list">${days.map(d=>{const dd=D(d),wk=dd.getDay()%6===0,h=w.h[d],l=w.l.includes(d);
+      return `<span role="listitem" class="dd ${h?"hol":l?"lv":wk?"wk":""}" title="${h?esc(h):l?"Take leave":wk?"Weekend":""}"><small>${DOW[dd.getDay()][0]}</small>${dd.getDate()}</span>`}).join("")}</div>
+    <div class="small">${w.l.length?`🏖️ Take <b>${w.l.length} leave${w.l.length>1?"s":""}</b>: ${w.l.map(fmtDay).join(", ")}`:"🎉 <b>No leave needed</b>"} · ${Object.values(w.h).map(esc).join(" + ")}</div>
+    ${w.n&&!compact?`<p class="note">${esc(w.n)}</p>`:""}
+    ${compact?"":`<div class="small" style="font-weight:700">Ideas that fit</div><div class="chips">${lwFits(w)}</div>`}
+  </article>`;
+}
+const nextLW=()=>LW.find(w=>w.x>=iso(new Date()));
+const lwLegend=`<div class="legend small"><span><i class="dd hol"></i>Holiday</span><span><i class="dd wk"></i>Weekend</span><span><i class="dd lv"></i>Take leave</span></div>`;
+
+/* ---- My Trip plan: saved = order, plan = {key: day}, notes = {day: text} ---- */
+let plan=store.get("plan",null),notes=store.get("notes",{}),tripStart=store.get("start","");
+function savePlan(){store.set("plan",plan);store.set("notes",notes)}
+function compactPlan(){
+  Object.keys(plan).forEach(k=>{if(!saved.includes(k))delete plan[k]});
+  const used=[...new Set(saved.map(k=>plan[k]).filter(Boolean))].sort((a,b)=>a-b),map={},nn={};
+  used.forEach((d,i)=>{map[d]=i+1;if(notes[d])nn[i+1]=notes[d]});
+  saved.forEach(k=>{if(plan[k])plan[k]=map[plan[k]]});notes=nn;savePlan();
+}
+const maxDay=()=>Math.max(0,...saved.map(k=>plan[k]||0));
+function placeNew(k){const m=maxDay(),c=saved.filter(x=>plan[x]===m).length;plan[k]=(m===0||c>=2)?m+1:m}
+function ensurePlan(){
+  if(!plan){plan={};saved.forEach((k,i)=>plan[k]=Math.floor(i/store.get("perday",2))+1)}
+  saved.forEach(k=>{if(!plan[k])placeNew(k)});compactPlan();
+}
+function dayDate(n){if(!tripStart)return"";const d=D(tripStart);d.setDate(d.getDate()+n-1);return fmtDay(iso(d))}
+function tripText(){
+  ensurePlan();const n=maxDay();let t="🧭 My trip plan (Yatra)\n";
+  for(let d=1;d<=n;d++){t+=`\nDay ${d}${tripStart?" · "+dayDate(d):""}\n`;
+    saved.filter(k=>plan[k]===d).forEach(k=>{const r=resolveKey(k);if(r&&r.city)t+=`• ${r.city[0]}, ${r.place}\n`});
+    if(notes[d])t+=`  📝 ${notes[d].trim().replace(/\n/g,"\n  ")}\n`}
+  return t+"\nIndia emergency: 112 · Tourist helpline: 1363";
+}
+function copyText(t){
+  const fallback=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();
+    if(ok)toast("📋 Copied. Paste it into WhatsApp or notes");else{const o=$("#shareOut");if(o){o.hidden=false;o.value=t;o.select()}toast("Select the text below and copy it")}};
+  try{if(window.YatraAndroid&&YatraAndroid.copy){YatraAndroid.copy(t);toast("📋 Copied");return}}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast("📋 Copied. Paste it into WhatsApp or notes"),fallback);else fallback();
+}
+function shareText(t){
+  try{if(window.YatraAndroid&&YatraAndroid.share){YatraAndroid.share(t);return}}catch(e){}
+  if(navigator.share)navigator.share({title:"My trip plan",text:t}).catch(err=>{if(!err||err.name!=="AbortError")copyText(t)});else copyText(t);
+}
+
+function cityTicket(c,key,place){
+  const on=saved.includes(key);
+  return `<article class="ticket">
+    <div class="stub"><span class="e">${c[1]}</span>${c[2]?`<span class="code" title="Nearest airport code">✈ ${c[2]}</span>`:`<span class="code none">by road / rail</span>`}</div>
+    <div class="tbody">
+      <div class="thead"><h3>${esc(c[0])}</h3><button class="star ${on?"on":""}" data-save="${key}" aria-pressed="${on}" aria-label="Save ${esc(c[0])}">⭐</button></div>
+      <ul class="sights">${c[3].split("|").map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+      <div class="tip">💡 ${esc(c[4])}</div>
+      ${place?`<div>${ext(mapsQ(c[0]+", "+place),"🗺️ Open in Google Maps")}</div>`:""}
+    </div></article>`;
+}
+function row(href,e,title,sub,ut){return `<a class="row" href="#${href}"><span class="e">${e}</span><span class="t"><b>${esc(title)}${ut?'<span class="ut">UT</span>':""}</b><span>${esc(sub)}</span></span><span class="go">›</span></a>`}
+function crumbs(list){return `<nav class="crumbs wrap" aria-label="Breadcrumb">${list.map((c,i)=>i<list.length-1?`<a href="#${c[1]}">${esc(c[0])}</a> ›`:`<span>${esc(c[0])}</span>`).join(" ")}</nav>`}
+
+/* ===================== VIEWS ===================== */
+const V={};
+V.home=()=>{
+  const m=new Date().getMonth()+1;
+  const hot=STATES.filter(s=>inSeason(s[6],m)).sort(()=>Math.random()-.5).slice(0,6);
+  const hotW=[];WORLD.forEach(ct=>ct.c.forEach(c=>{if(inSeason(c[3],m))hotW.push(c)}));
+  const h=new Date().getHours();const hi=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  return {title:"🧭 Yatra",tab:"home",html:`
+  <section class="hero wrap"><span class="stamp" aria-hidden="true">🛺</span>
+    <p class="small" style="margin:8px 0 0">${hi} 👋</p>
+    <h2>Where to next?</h2>
+    <p>${STATES.length} Indian states & UTs · ${WORLD.reduce((a,c)=>a+c.c.length,0)} countries across 5 continents</p>
+    <button class="searchpill" data-open-search>🔍 <span>Try “Goa”, “Kerala” or “Japan”</span></button>
+  </section>
+  <div class="wrap">
+    <section class="section"><div class="grid2">
+      <a class="tile" href="#india"><span class="e">🇮🇳</span><b>Explore India</b><span>States, cities & sights</span></a>
+      <a class="tile" href="#world"><span class="e">🌍</span><b>Go Abroad</b><span>5 continents</span></a>
+      <a class="tile" href="#budget"><span class="e">💰</span><b>Budget Calculator</b><span>Estimate trip cost</span></a>
+      <a class="tile accent" href="#surprise"><span class="e">🎲</span><b>Surprise Me</b><span>Pick a random trip</span></a>
+    </div></section>
+    ${nextLW()?`<section class="section"><div class="sec-h"><h2>🏖️ Next long weekend</h2><a href="#weekends">All of 2027</a></div>${lwCard(nextLW(),true)}</section>`:""}
+    <section class="section"><div class="sec-h"><h2>🎯 What's your vibe?</h2><a href="#types">All types</a></div>
+      ${typeGrid()}</section>
+    <section class="section"><div class="sec-h"><h2>🎓 Learn while you plan</h2><a href="#learn">Open</a></div>
+      <div class="typegrid">
+        <a class="typebtn" href="#mindmap"><span class="e">🧠</span>Mind map</a><a class="typebtn" href="#sketches"><span class="e">✏️</span>Sketch notes</a>
+        <a class="typebtn" href="#flashcards"><span class="e">🃏</span>Flashcards</a><a class="typebtn" href="#comics"><span class="e">💬</span>Comics</a>
+      </div></section>
+    <section class="section"><div class="sec-h"><h2>🗓️ Ready-made trips</h2><a href="#trips">See all ${ITIN.length}</a></div>
+      <div class="hscroll">${ITIN.filter(it=>inSeason(it.best,m)).concat(ITIN.filter(it=>!inSeason(it.best,m))).slice(0,8).map(tripCard).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>🎉 Festivals in ${MONTHS[m-1]}</h2><a href="#fest-${m}">Calendar</a></div>
+      ${FEST.filter(f=>f[0]===m).slice(0,3).map(festCard).join("")||`<p class="muted">No big festivals listed this month. <a class="link" href="#festivals">Open the calendar</a></p>`}</section>
+    <section class="section"><div class="sec-h"><h2>🌤️ Great in ${MONTHS[m-1]}</h2><a href="#india">See all</a></div>
+      <div class="list">${hot.map(s=>row("state-"+s[0],s[2],s[1],"Best "+months(s[6])+" · "+s[8],s[4])).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>✈️ Abroad this season</h2><a href="#world">See all</a></div>
+      <div class="chips">${hotW.slice(0,10).map(c=>`<a class="chip" href="#country-${c[0]}">${c[2]} ${esc(c[1])}</a>`).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>🗺️ Browse by region</h2></div>
+      <div class="grid3">${REGIONS.slice(1).map(r=>`<button class="tile" data-region="${r}"><span class="e">${{North:"🏔️",West:"🏖️",Central:"🐅",East:"🐯",Northeast:"🌄",South:"🌴",Islands:"🐠"}[r]}</span><b>${r}</b><span>${STATES.filter(s=>s[3]===r).length} places</span></button>`).join("")}</div></section>
+  </div>`};
+};
+
+function typeGrid(){return `<div class="typegrid">${Object.entries(TYPES).map(([k,v])=>{
+  const n=STATES.filter(s=>tagsOf("s",s[0]).includes(k)).length+WORLD.reduce((a,ct)=>a+ct.c.filter(c=>tagsOf("c",c[0]).includes(k)).length,0);
+  return `<a class="typebtn" href="#type-${k}"><span class="e">${v[0]}</span>${v[1]}<small>${n} places</small></a>`}).join("")}</div>`}
+let indiaType=store.get("itype","any");
+V.india=()=>{
+  const list=STATES.filter(s=>(region==="All"||s[3]===region)&&(indiaType==="any"||tagsOf("s",s[0]).includes(indiaType)));
+  return {title:"🇮🇳 Explore India",tab:"india",html:`
+  <div class="wrap"><section class="section">
+    <div class="chips" aria-label="Region">${REGIONS.map(r=>`<button class="chip ${r===region?"on":""}" data-region-chip="${r}">${r==="All"?"🧭 All regions":r}</button>`).join("")}</div>
+    <div class="chips" aria-label="Trip type"><button class="chip ${indiaType==="any"?"on":""}" data-itype="any">🎯 Any type</button>${Object.entries(TYPES).map(([k,v])=>`<button class="chip ${k===indiaType?"on":""}" data-itype="${k}">${v[0]} ${v[1]}</button>`).join("")}</div>
+    <p class="muted small" style="margin:0">${list.length} states & union territories · tap one to see its cities</p>
+    ${list.length?"":`<div class="empty"><div class="e">🔎</div><p>Nothing matches both filters. Try another region or type.</p></div>`}
+    <div class="list">${list.map(s=>row("state-"+s[0],s[2],s[1],s[3]+" · Best "+months(s[6])+" · "+s[10].length+" cities",s[4])).join("")}</div>
+  </section></div>`};
+};
+
+V.state=id=>{
+  const s=stateById(id);if(!s)return V.notfound();
+  return {title:s[2]+" "+s[1],tab:"india",back:"india",html:`
+  ${crumbs([["India","india"],[s[3],"india"],[s[1],""]])}
+  <div class="wrap">
+    <section class="section">
+      <div class="facts">
+        <div class="fact${s[5].length>14?" wide":""}"><small>🏛️ Capital</small><div>${esc(s[5])}</div></div>
+        <div class="fact"><small>📅 Best time</small><div>${months(s[6])}</div></div>
+        <div class="fact"><small>⏱️ Ideal trip</small><div>${s[7]} days</div></div>
+        <div class="fact${s[5].length>14?" wide":""}"><small>🧭 Region</small><div>${s[3]}${s[4]?" · Union Territory":""}</div></div>
+        <div class="fact wide"><small>✨ Known for</small><div>${esc(s[8])}</div></div>
+        <div class="fact wide"><small>🍛 Must-try food</small><div>${esc(s[9])}</div></div>
+      </div>
+      ${tagChips(tagsOf("s",s[0]))}
+      ${permitCallout(s[0])}
+    </section>
+    <section class="section"><div class="sec-h"><h2>🚆 Getting there</h2></div>${reachIndia(s)}</section>
+    <section class="section"><div class="sec-h"><h2>📍 Places to visit</h2><span class="muted small">⭐ to save</span></div>
+      ${s[10].map((c,i)=>cityTicket(c,"in:"+s[0]+":"+i,s[1])).join("")}
+    </section>
+    ${relatedTrips("state-"+s[0])}
+    <section class="section"><div class="sec-h"><h2>🆘 Safety & helplines</h2></div>${safetyIndia(s)}</section>
+    <section class="section"><div class="sec-h"><h2>🔗 Book & explore</h2></div>${linksIndia(s)}</section>
+    <section class="section"><a class="fab" href="#budget" data-dest="s:${s[0]}">💰 Estimate the cost of this trip</a></section>
+  </div>`};
+};
+
+V.world=()=>({title:"🌍 World",tab:"world",html:`
+  <div class="wrap"><section class="section">
+    <p class="muted" style="margin:0">Pick a continent to see countries, cities and travel tips.</p>
+    <div class="list">${WORLD.map(ct=>row("cont-"+ct.id,ct.e,ct.name,ct.c.length+" countries · "+ct.c.map(c=>c[2]).join(" "))).join("")}</div>
+  </section>
+  <section class="section"><div class="sec-h"><h2>🛂 Before you fly abroad</h2></div>
+    <div class="card small">
+      <div>📘 Passport valid for at least 6 months from your return date.</div>
+      <div>🛂 Visa rules change often; always confirm on the official embassy or government site.</div>
+      <div>🛡️ Buy travel insurance with medical cover.</div>
+      <div>💱 A forex card usually beats airport exchange counters.</div>
+    </div></section></div>`});
+
+V.cont=id=>{
+  const ct=WORLD.find(w=>w.id===id);if(!ct)return V.notfound();
+  return {title:ct.e+" "+ct.name,tab:"world",back:"world",html:`
+  ${crumbs([["World","world"],[ct.name,""]])}
+  <div class="wrap"><section class="section">
+    <p style="margin:0">${esc(ct.blurb)}</p>
+    <div class="list">${ct.c.map(c=>row("country-"+c[0],c[2],c[1],"Best "+months(c[3])+" · "+c[6].map(x=>x[0]).join(", "))).join("")}</div>
+  </section></div>`};
+};
+
+V.country=id=>{
+  const f=findCountry(id);if(!f)return V.notfound();const{ct,c}=f;
+  return {title:c[2]+" "+c[1],tab:"world",back:"cont-"+ct.id,html:`
+  ${crumbs([["World","world"],[ct.name,"cont-"+ct.id],[c[1],""]])}
+  <div class="wrap">
+    <section class="section"><div class="facts">
+      <div class="fact"><small>📅 Best time</small><div>${months(c[3])}</div></div>
+      <div class="fact"><small>💵 Currency</small><div>${esc(c[4])}</div></div>
+      <div class="fact wide"><small>🛂 Visa for Indians</small><div style="font-weight:500">${esc(c[5])}</div></div>
+    </div>${tagChips(tagsOf("c",c[0]))}${permitCallout("c:"+c[0])}</section>
+    <section class="section"><div class="sec-h"><h2>✈️ Getting there</h2></div>${reachWorld(c)}</section>
+    <section class="section"><div class="sec-h"><h2>📍 Top cities</h2><span class="muted small">⭐ to save</span></div>
+      ${c[6].map((x,i)=>cityTicket(x,"w:"+c[0]+":"+i,c[1])).join("")}
+    </section>
+    ${relatedTrips("country-"+c[0])}
+    <section class="section"><div class="sec-h"><h2>🆘 Emergency contacts</h2></div>${safetyWorld(c)}</section>
+    <section class="section"><div class="sec-h"><h2>🔗 Book & explore</h2></div>${linksWorld(c)}</section>
+    <section class="section"><a class="fab" href="#budget" data-dest="c:${c[0]}">💰 Estimate the cost of this trip</a></section>
+  </div>`};
+};
+
+/* budget: ground cost per person per day + return travel per person, both in ₹ */
+let bud=store.get("bud",{dest:"s:kl",days:5,ppl:2,style:1});
+if(!/^[sc]:/.test(bud.dest||"")||!(bud.dest[0]==="s"?SX:CX)[bud.dest.slice(2)])bud.dest="s:kl";
+const inr=n=>"₹"+(Math.round(n/100)*100).toLocaleString("en-IN");
+function destName(d){const id=d.slice(2);if(d[0]==="s"){const s=stateById(id);return s[2]+" "+s[1]}const f=findCountry(id);return f.c[2]+" "+f.c[1]}
+function budgetCalc(){
+  const days=Math.max(1,Math.min(90,+bud.days||1)),ppl=Math.max(1,Math.min(50,+bud.ppl||1)),st=bud.style,id=bud.dest.slice(2);
+  let per,travel,mode;
+  if(bud.dest[0]==="s"){
+    const x=SX[id],d=km(FROM[fromCity],x.ll),road=d*1.3;per=INDIA_DAY[st]*x.ci;
+    if(d<60){travel=0;mode="🏠 Local"}
+    else if(d<250){travel=road*2*4;mode="🚗 Road, return"}
+    else if(st===0&&x.rail!==0){travel=road*2*1.6;mode="🚆 Train (3AC), return"}
+    else{travel=(3000+d*4.5)*(st===2?1.8:1);mode=st===2?"✈️ Flexible flights, return":"✈️ Flights, return"}
+  }else{
+    const x=CX[id];per=TIER[x.tier][st]+(x.extra||0);travel=x.fly*[0.9,1,2.2][st];mode=st===2?"✈️ Premium flights, return":"✈️ Flights, return";
+  }
+  return{days,ppl,per,travel,mode,ground:per*days*ppl,tr:travel*ppl};
+}
+function budgetHTML(){
+  const b=budgetCalc(),tot=b.ground+b.tr;
+  const parts=[["🏨 Stay",.4],["🍽️ Food",.25],["🚕 Local travel",.2],["🎟️ Activities",.15]];
+  return `<div class="total"><div class="small">${destName(bud.dest)} · ${b.ppl} ${b.ppl>1?"travellers":"traveller"} · ${b.days} days · from ${fromCity}</div>
+    <div class="big">${inr(tot)}</div><div class="small">≈ ${inr(tot/b.ppl)} per person · ${inr(b.per)} per person per day on the ground</div></div>
+    <div class="bars">${[[b.mode.split(",")[0],b.tr],...parts.map(p=>[p[0],b.ground*p[1]])].map(p=>`<div class="bar"><span>${p[0]}</span><span class="track"><i style="width:${tot?Math.max(3,p[1]/tot*100):3}%"></i></span><span>${inr(p[1])}</span></div>`).join("")}</div>
+    <p class="muted small" style="margin:0">Getting there: ${b.mode}. Rough estimate for planning only; prices change with season and how early you book.${bud.dest==="c:bt"?" Includes Bhutan's daily Sustainable Development Fee for Indians.":""}</p>`;
+}
+V.budget=()=>({title:"💰 Budget Calculator",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Budget",""]])}
+  <div class="wrap"><section class="section"><div class="card">
+    <label class="f" for="bDest">🌐 Destination
+      <select id="bDest"><optgroup label="🇮🇳 India">${STATES.map(s=>`<option value="s:${s[0]}" ${"s:"+s[0]===bud.dest?"selected":""}>${s[2]} ${esc(s[1])}</option>`).join("")}</optgroup>
+      ${WORLD.map(ct=>`<optgroup label="${ct.e} ${ct.name}">${ct.c.map(c=>`<option value="c:${c[0]}" ${"c:"+c[0]===bud.dest?"selected":""}>${c[2]} ${esc(c[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
+    ${fromSelect()}
+    <div class="grid2">
+      <label class="f" for="bDays">📅 Days<input id="bDays" type="number" min="1" max="60" value="${bud.days}"></label>
+      <label class="f" for="bPpl">👥 Travellers<input id="bPpl" type="number" min="1" max="20" value="${bud.ppl}"></label>
+    </div>
+    <div class="f" style="font-weight:700;font-size:.85rem">🎒 Travel style</div>
+    <div class="seg" role="radiogroup" aria-label="Travel style">${["🎒 Budget","🏨 Comfort","💎 Luxury"].map((t,i)=>`<button role="radio" aria-checked="${i===bud.style}" class="${i===bud.style?"on":""}" data-style="${i}">${t}</button>`).join("")}</div>
+    <div id="budOut">${budgetHTML()}</div>
+  </div></section></div>`});
+
+V.planner=()=>{
+  const done=store.get("pack",{});const total=PACK.reduce((a,g)=>a+g[2].length,0);const n=Object.values(done).filter(Boolean).length;
+  return {title:"🧳 Trip Planner",tab:"planner",html:`
+  <div class="wrap">
+    <section class="section"><div class="grid3">
+      <a class="tile accent" href="#trips"><span class="e">🗓️</span><b>Trip Ideas</b><span>${ITIN.length} day-by-day plans</span></a>
+      <a class="tile" href="#budget"><span class="e">💰</span><b>Budget</b><span>Cost estimate</span></a>
+      <a class="tile" href="#festivals"><span class="e">🎉</span><b>Festivals</b><span>Month by month</span></a>
+      <a class="tile" href="#types"><span class="e">🎯</span><b>Trip Types</b><span>Beach, hills…</span></a>
+      <a class="tile" href="#weekends"><span class="e">🏖️</span><b>Long Weekends</b><span>2027 planner</span></a>
+      <a class="tile" href="#permits"><span class="e">🛂</span><b>Permits</b><span>ILP & entry rules</span></a>
+      <a class="tile" href="#safety"><span class="e">🆘</span><b>Safety</b><span>Helplines & tips</span></a>
+      <a class="tile" href="#checklist"><span class="e">✅</span><b>Packing</b><span>${n}/${total} packed</span></a>
+      <a class="tile" href="#saved"><span class="e">⭐</span><b>My Trip</b><span>${saved.length} saved</span></a>
+    </div></section>
+    <section class="section"><div class="sec-h"><h2>🪜 Plan a trip in 10 steps</h2></div>
+      <ol class="steps">
+        <li><span><b>🎯 Pick a place & season</b><span class="muted small">Check “Best time” on each state or country page.</span></span></li>
+        <li><span><b>💰 Set a budget</b><span class="muted small">Use the Budget calculator to size the trip.</span></span></li>
+        <li><span><b>📅 Fix the dates & days</b><span class="muted small">Each state page suggests an ideal trip length.</span></span></li>
+        <li><span><b>🛂 Sort documents</b><span class="muted small">ID or passport, visas, and permits. See the Permits guide for the Northeast, Ladakh, Sikkim and Lakshadweep.</span></span></li>
+        <li><span><b>🚆 Book travel</b><span class="muted small">IRCTC opens train bookings 60 days ahead; Tatkal opens one day before travel. Fares are cheaper booked early.</span></span></li>
+        <li><span><b>🏨 Book stays</b><span class="muted small">Prefer free-cancellation options and read recent reviews.</span></span></li>
+        <li><span><b>🗺️ Build a day plan</b><span class="muted small">Save places with ⭐, arrange them into days in My Trip, add notes, and share the plan with family.</span></span></li>
+        <li><span><b>🛡️ Get insurance</b><span class="muted small">Medical cover is a must for trips abroad.</span></span></li>
+        <li><span><b>🎒 Pack smart</b><span class="muted small">Tick items off in the Packing checklist.</span></span></li>
+        <li><span><b>🆘 Save emergency numbers</b><span class="muted small">India emergency: 112 · Tourist helpline: 1363. See Safety for more helplines.</span></span></li>
+      </ol></section>
+  </div>`};
+};
+
+V.checklist=()=>{
+  const done=store.get("pack",{});const total=PACK.reduce((a,g)=>a+g[2].length,0);const n=Object.values(done).filter(Boolean).length;
+  return {title:"✅ Packing List",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Packing",""]])}
+  <div class="wrap"><section class="section">
+    <div class="sec-h"><span class="muted small" id="packCount">${n} of ${total} packed</span><button class="link" data-reset-pack>↺ Reset</button></div>
+    <div class="progress"><i id="packBar" style="width:${n/total*100}%"></i></div>
+    ${PACK.map((g,gi)=>`<div class="card" style="gap:0"><h3 style="font-size:1.05rem;margin-bottom:6px">${g[0]} ${g[1]}</h3>
+      ${g[2].map((it,ii)=>{const k=gi+"-"+ii;return `<label class="check ${done[k]?"done":""}" for="pk${k}"><input id="pk${k}" type="checkbox" data-pack="${k}" ${done[k]?"checked":""}><span>${esc(it)}</span></label>`}).join("")}</div>`).join("")}
+  </section></div>`};
+};
+
+function resolveKey(k){
+  const[t,id,i]=k.split(":");
+  if(t==="in"){const s=stateById(id);return s&&{city:s[10][+i],place:s[1],href:"state-"+id,e:s[2]}}
+  const f=findCountry(id);return f&&{city:f.c[6][+i],place:f.c[1],href:"country-"+id,e:f.c[2]};
+}
+V.saved=()=>{
+  saved=saved.filter(k=>{const r=resolveKey(k);return r&&r.city});ensurePlan();
+  const n=maxDay(),perDay=store.get("perday",2);
+  const dayCard=d=>{const keys=saved.filter(k=>plan[k]===d);return `<div class="card dayc">
+    <div class="sec-h"><h3>🗓️ Day ${d}</h3><span class="muted small">${dayDate(d)}</span></div>
+    ${keys.map(k=>{const x=resolveKey(k),same=keys.indexOf(k);return `<div class="prow"><span class="e">${x.city[1]}</span>
+      <span class="t"><b>${esc(x.city[0])}</b><span>${x.e} ${esc(x.place)}</span></span>
+      <select class="daysel" data-dayfor="${k}" aria-label="Move ${esc(x.city[0])} to day">${Array.from({length:n+1},(_,i)=>`<option value="${i+1}" ${i+1===d?"selected":""}>${i+1>n?"➕ New day":"Day "+(i+1)}</option>`).join("")}</select>
+      <button class="mini" data-up="${k}" ${same===0?"disabled":""} aria-label="Move ${esc(x.city[0])} up">⬆️</button>
+      <button class="mini" data-save="${k}" aria-label="Remove ${esc(x.city[0])}">✖️</button></div>`}).join("")}
+    <label class="notef" for="note-${d}"><span class="small muted">📝 Notes for day ${d}</span>
+      <textarea id="note-${d}" data-note="${d}" rows="2" placeholder="Train PNR, hotel name, check-in time…">${esc(notes[d]||"")}</textarea></label>
+  </div>`};
+  return {title:"⭐ My Trip",tab:"saved",html:`
+  <div class="wrap"><section class="section">
+  ${saved.length?`
+    <div class="card" style="gap:10px">
+      <div class="grid2">
+        <label class="f" for="tripStart">📅 Trip starts<input id="tripStart" type="date" value="${esc(tripStart)}"></label>
+        <label class="f" for="perDay">🔀 Auto-arrange
+          <span class="fromrow" style="gap:6px"><select id="perDay" aria-label="Places per day">${[1,2,3,4].map(x=>`<option value="${x}" ${x===perDay?"selected":""}>${x} / day</option>`).join("")}</select>
+          <button class="mini" data-arrange style="width:auto;padding:0 10px">Go</button></span></label>
+      </div>
+      <div class="btnrow"><button class="fab" data-share>📤 Share plan</button><button class="ghost" data-copy>📋 Copy</button>
+        <a class="ghost" href="#budget" data-days="${n}" data-dest="${(()=>{const r=resolveKey(saved[0]);return r.href.startsWith("state")?"s:"+r.href.slice(6):"c:"+r.href.slice(8)})()}">💰 Cost</a></div>
+      <textarea id="shareOut" class="shareout" rows="6" readonly hidden aria-label="Trip plan text"></textarea>
+    </div>
+    <div class="sec-h"><span class="muted small">${saved.length} places · ${n} day${n>1?"s":""} · use the day menu to move places</span><button class="link" data-clear-saved>🗑️ Clear</button></div>
+    ${Array.from({length:n},(_,i)=>dayCard(i+1)).join("")}`
+  :`<div class="empty"><div class="e">🗺️</div><h2>No saved places yet</h2><p>Tap ⭐ on any city, or add a ready-made trip. You can then arrange places into days, add notes and share the plan.</p>
+    <div class="btnrow" style="justify-content:center"><a class="fab" href="#trips">🗓️ Ready-made trips</a><a class="ghost" href="#india">🇮🇳 Explore</a></div></div>`}
+  </section></div>`};
+};
+
+/* ---- safety, long weekends, permits ---- */
+const TIPS=[
+ ["👩","Women travellers","Share your live location and cab details with someone. Prefer app cabs and well-reviewed stays. Use women-only coaches on metros and ladies' quotas on trains. Call 1091 or 112 if anything feels wrong."],
+ ["🎭","Common scams","Touts saying your hotel is closed or a sight is shut, gem-export 'business deals', fake ticket counters, and taxis without meters. Book through official sites and agree prices before rides."],
+ ["🏔️","High altitude","Above 3,000 m (Ladakh, Spiti, Sikkim's north, Tawang), rest the first 48 hours, drink water, skip alcohol, and go lower if headache, nausea or breathlessness gets worse."],
+ ["🌧️","Monsoon & roads","Hill roads face landslides Jun–Sep. Keep one or two buffer days, avoid night driving in the hills, and check road status before setting out."],
+ ["💧","Food & water","Drink sealed or filtered water. Eat hot, freshly cooked street food from busy stalls. Carry ORS sachets."],
+ ["💳","Money & documents","Keep digital copies of ID, tickets and insurance. Use UPI, but carry some cash for hills and villages. Never share OTPs; report fraud on 1930."],
+ ["🌍","Abroad","Buy travel insurance with medical cover, keep the Indian mission's contact handy, and register on MADAD if you need consular help."]
+];
+V.safety=()=>({title:"🆘 Safety & Helplines",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Safety",""]])}
+  <div class="wrap">
+    <section class="section"><div class="sec-h"><h2>📞 India helplines</h2></div>
+      <div class="card"><div class="contacts">${HELPLINES.map(h=>`<div class="contact"><span>${h[0]}</span>${telLink(h[1])}<span class="muted small">${esc(h[2])}</span></div>`).join("")}</div>
+      <p class="note">These work from any phone in India. Tap a number to call from the app on your phone.</p></div></section>
+    <section class="section"><div class="sec-h"><h2>🛡️ Stay safe</h2></div>
+      ${TIPS.map(t=>`<div class="card" style="gap:4px"><h3 style="font-size:1.05rem">${t[0]} ${t[1]}</h3><p style="margin:0">${esc(t[2])}</p></div>`).join("")}</section>
+    <section class="section"><p class="note">State-specific advice is on each state page, and emergency numbers abroad are on each country page.</p></section>
+  </div>`});
+V.weekends=()=>({title:"🏖️ Long Weekends 2027",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Long weekends 2027",""]])}
+  <div class="wrap"><section class="section">
+    <p style="margin:0">Plan around the 2027 central government holidays. Each break shows the leaves you'd need and trips that fit its length and season.</p>
+    ${lwLegend}
+    ${LW.map(w=>lwCard(w)).join("")}
+    <p class="note">Based on the official 2027 gazetted holiday list for central government offices in Delhi. State and company holidays differ, and Eid dates depend on the moon. Confirm with your office before booking.</p>
+  </section></div>`});
+V.permits=()=>({title:"🛂 Permits Guide",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Permits",""]])}
+  <div class="wrap"><section class="section">
+    <p style="margin:0">Some areas need a permit or registration even for Indian citizens. Apply before you travel, and carry printouts and phone copies.</p>
+    ${PERMITS.map(p=>`<article class="card permit">
+      <div class="sec-h" style="align-items:flex-start"><h3>${p.e} <a href="#${p.st.startsWith("c:")?"country-"+p.st.slice(2):"state-"+p.st}">${esc(p.n)}</a></h3><span class="ptag ${/^No /.test(p.k)?"ok":""}">${esc(p.k)}</span></div>
+      <div class="small"><b>Who needs it:</b> ${esc(p.who)}</div>
+      <div class="small"><b>How:</b> ${esc(p.how)}</div>
+      ${p.url?`<div>${ext(p.url,"Official site: "+esc(p.ul))}</div>`:""}
+    </article>`).join("")}
+    <p class="note">Rules and fees change often. Always confirm on the official site or with the state's tourism office before you travel. Last checked December 2026.</p>
+  </section></div>`});
+
+/* ---- trip types ---- */
+V.types=()=>({title:"🎯 Trip Types",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Trip types",""]])}
+  <div class="wrap"><section class="section"><p class="muted" style="margin:0">Pick the kind of trip you want. We'll show matching states and countries.</p>${typeGrid()}</section></div>`});
+V.type=k=>{
+  if(!TYPES[k])return V.notfound();const[e,n]=TYPES[k];
+  const ind=STATES.filter(s=>tagsOf("s",s[0]).includes(k));
+  const wor=[];WORLD.forEach(ct=>ct.c.forEach(c=>{if(tagsOf("c",c[0]).includes(k))wor.push([ct,c])}));
+  const trips=ITIN.filter(it=>it.t.split(" ").includes(k));
+  return {title:e+" "+n+" Trips",tab:"planner",back:"types",html:`
+  ${crumbs([["Trip types","types"],[n,""]])}
+  <div class="wrap">
+    <section class="section"><div class="chips">${Object.entries(TYPES).map(([kk,v])=>`<a class="chip ${kk===k?"on":""}" href="#type-${kk}">${v[0]} ${v[1]}</a>`).join("")}</div></section>
+    ${trips.length?`<section class="section"><div class="sec-h"><h2>🗓️ Ready-made ${n.toLowerCase()} trips</h2></div><div class="hscroll">${trips.map(tripCard).join("")}</div></section>`:""}
+    <section class="section"><div class="sec-h"><h2>🇮🇳 In India</h2><span class="muted small">${ind.length}</span></div>
+      <div class="list">${ind.map(s=>row("state-"+s[0],s[2],s[1],"Best "+months(s[6])+" · "+s[8],s[4])).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>🌍 Abroad</h2><span class="muted small">${wor.length}</span></div>
+      <div class="list">${wor.map(([ct,c])=>row("country-"+c[0],c[2],c[1],ct.name+" · Best "+months(c[3]))).join("")}</div></section>
+  </div>`};
+};
+
+/* ---- itineraries ---- */
+function relatedTrips(href){
+  const list=ITIN.filter(it=>it.plan.some(p=>{const r=refInfo(p[0]);return r&&r.href===href}));
+  return list.length?`<section class="section"><div class="sec-h"><h2>🗓️ Ready-made trips here</h2></div><div class="hscroll">${list.map(tripCard).join("")}</div></section>`:"";
+}
+let tripsTab=store.get("tripsTab","india");
+V.trips=()=>{
+  const m=new Date().getMonth()+1;
+  const list=ITIN.filter(it=>(it.plan[0][0][0]==="s")===(tripsTab==="india"));
+  return {title:"🗓️ Ready-made Trips",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Ready-made trips",""]])}
+  <div class="wrap"><section class="section">
+    <div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="Where">
+      <button role="radio" aria-checked="${tripsTab==="india"}" class="${tripsTab==="india"?"on":""}" data-tripstab="india">🇮🇳 India</button>
+      <button role="radio" aria-checked="${tripsTab==="world"}" class="${tripsTab==="world"?"on":""}" data-tripstab="world">🌍 Abroad</button></div>
+    <p class="muted small" style="margin:0">Day-by-day plans you can copy into My Trip with one tap. ☀️ marks trips that are in season now.</p>
+    <div class="list">${list.map(it=>row("trip-"+it.id,it.e,it.title+(inSeason(it.best,m)?" ☀️":""),itinDays(it)+" days · "+it.sub)).join("")}</div>
+  </section></div>`};
+};
+V.trip=id=>{
+  const it=ITIN.find(x=>x.id===id);if(!it)return V.notfound();
+  const refs=it.plan.map(p=>refInfo(p[0]));
+  const allSaved=refs.every(r=>r&&saved.includes(r.key));
+  const abroad=it.plan[0][0][0]==="c";
+  return {title:it.e+" "+it.title,tab:"planner",back:"trips",html:`
+  ${crumbs([["Ready-made trips","trips"],[it.title,""]])}
+  <div class="wrap">
+    <section class="section">
+      <div class="facts">
+        <div class="fact"><small>⏱️ Length</small><div>${itinDays(it)} days</div></div>
+        <div class="fact"><small>📅 Best time</small><div>${months(it.best)}</div></div>
+        <div class="fact wide"><small>🗺️ Route</small><div>${esc(it.sub)}</div></div>
+      </div>
+      ${tagChips(it.t.split(" "))}
+      <div class="btnrow">
+        <button class="fab" data-addtrip="${it.id}">${allSaved?"✅ In My Trip":"⭐ Add all to My Trip"}</button>
+        <a class="ghost" href="#budget" data-dest="${refs[0].dest}" data-days="${itinDays(it)}">💰 Estimate cost</a>
+      </div>
+    </section>
+    <section class="section"><div class="sec-h"><h2>📋 Day by day</h2></div>
+      <ol class="timeline">${it.plan.map((p,i)=>{const r=refs[i];return `<li><span class="dn"><small>Day</small><b>${i+1}</b></span>
+        <span class="dt"><a href="#${r.href}">${r.city[1]} ${esc(r.city[0])}</a> <span class="muted small">· ${r.e} ${esc(r.place)}</span><p>${esc(p[1])}</p></span></li>`}).join("")}</ol>
+    </section>
+    <p class="note">${abroad?"Check visa rules and book flights 6–10 weeks ahead.":"Book trains up to 60 days ahead on IRCTC; hotels fill fast in peak season."} Travel times are approximate.</p>
+  </div>`};
+};
+
+/* ---- festival calendar ---- */
+let festRegion=store.get("festRegion","all");
+V.fest=mm=>{
+  const m=Math.min(12,Math.max(1,+mm||new Date().getMonth()+1));
+  const list=FEST.filter(f=>f[0]===m&&(festRegion==="all"||(festRegion==="india")===f[4].startsWith("state")));
+  return {title:"🎉 Festival Calendar",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Festivals",""]])}
+  <div class="wrap"><section class="section">
+    <div class="chips" aria-label="Month">${MONTHS.map((n,i)=>`<a class="chip ${i+1===m?"on":""}" href="#fest-${i+1}" ${i+1===m?'aria-current="true"':""}>${n}</a>`).join("")}</div>
+    <div class="seg" role="radiogroup" aria-label="Where">${[["all","🌐 All"],["india","🇮🇳 India"],["world","🌍 Abroad"]].map(([k,l])=>`<button role="radio" aria-checked="${k===festRegion}" class="${k===festRegion?"on":""}" data-festregion="${k}">${l}</button>`).join("")}</div>
+    <div class="sec-h"><h2>${MONTHS[m-1]} · ${list.length} event${list.length===1?"":"s"}</h2>
+      <span class="btnrow"><a class="link" href="#fest-${m===1?12:m-1}" aria-label="Previous month">‹ Prev</a><a class="link" href="#fest-${m===12?1:m+1}" aria-label="Next month">Next ›</a></span></div>
+    ${list.map(festCard).join("")||`<div class="empty"><div class="e">🗓️</div><p>Nothing listed here for ${MONTHS[m-1]}. Try another month.</p></div>`}
+    <p class="note">Many Indian festivals follow the lunar calendar, so dates shift every year. Confirm exact dates before booking.</p>
+  </section></div>`};
+};
+V.festivals=()=>V.fest(new Date().getMonth()+1);
+
+V.notfound=()=>({title:"🤷 Not found",tab:"home",back:"home",html:`<div class="wrap empty"><div class="e">🧭</div><h2>That page wandered off</h2><p><a class="link" href="#home">Go home</a></p></div>`});
+
+/* ===================== LEARN ===================== */
+function hashStr(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function rng(seed){let a=seed;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wrapText(t,n){const w=String(t).split(/\s+/),out=[];let l="";w.forEach(x=>{if(l&&(l+" "+x).length>n){out.push(l);l=x}else l=l?l+" "+x:x});if(l)out.push(l);return out}
+const svgLines=(lines,x,y,lh,cls,anchor)=>`<text class="${cls}" x="${x}" y="${y}"${anchor?` text-anchor="${anchor}"`:""}>${lines.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(l)}</tspan>`).join("")}</text>`;
+const REG_E={North:"🏔️",West:"🏖️",Central:"🐅",East:"🐯",Northeast:"🌄",South:"🌴",Islands:"🐠"};
+
+/* ---------- mind map ---------- */
+function mmTree(){
+  return {id:"root",l:"Plan a Trip",e:"🧭",k:"ink",c:[
+   {id:"india",l:"India",e:"🇮🇳",k:"teal",c:REGIONS.slice(1).map(r=>({id:"r-"+r,l:r,e:REG_E[r],c:STATES.filter(s=>s[3]===r).map(s=>({id:"s-"+s[0],l:s[1],e:s[2],h:"state-"+s[0]}))}))},
+   {id:"world",l:"World",e:"🌍",k:"sky",c:WORLD.map(ct=>({id:"ct-"+ct.id,l:ct.name,e:ct.e,c:ct.c.map(c=>({id:"c-"+c[0],l:c[1],e:c[2],h:"country-"+c[0]}))}))},
+   {id:"types",l:"Trip types",e:"🎯",k:"marigold",c:Object.entries(TYPES).map(([k,v])=>({id:"t-"+k,l:v[1],e:v[0],h:"type-"+k}))},
+   {id:"steps",l:"Planning steps",e:"🪜",k:"plum",c:[["🎯","1 · Pick place & season","india"],["💰","2 · Set a budget","budget"],["📅","3 · Choose dates","weekends"],
+     ["🛂","4 · Papers & permits","permits"],["🚆","5 · Book early","trips"],["🎒","6 · Pack smart","checklist"],["🆘","7 · Save helplines","safety"]].map((x,i)=>({id:"st-"+i,e:x[0],l:x[1],h:x[2]}))},
+   {id:"tools",l:"Tools",e:"🧳",k:"vermilion",c:[["💰","Budget calculator","budget"],["🗓️","Ready-made trips","trips"],["🎉","Festivals","festivals"],
+     ["🏖️","Long weekends","weekends"],["✅","Packing list","checklist"],["⭐","My Trip","saved"]].map((x,i)=>({id:"tl-"+i,e:x[0],l:x[1],h:x[2]}))}
+  ]};
+}
+let mmOpen=new Set(["root"]),mmZoom=1;
+function mmAllIds(n,o=[]){if(n.c){o.push(n.id);n.c.forEach(c=>mmAllIds(c,o))}return o}
+function mmLayout(root){
+  const nodes=[],links=[],colW=[],GAPX=40,NH=32,GAPY=8;let y=10;
+  const wid=n=>Math.min(210,Math.max(80,[...n.l].length*7.1+46+(n.c?10:0)));
+  (function walk(n,d,k){n.d=d;n.k=n.k||k;n.w=wid(n);colW[d]=Math.max(colW[d]||0,n.w);
+    n.kids=(n.c&&mmOpen.has(n.id))?n.c:[];
+    if(!n.kids.length){n.y=y+NH/2;y+=NH+GAPY}else{n.kids.forEach(ch=>walk(ch,d+1,n.k));n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2}
+    nodes.push(n)})(root,0,"ink");
+  const colX=[12];for(let i=1;i<colW.length;i++)colX[i]=colX[i-1]+colW[i-1]+GAPX;
+  nodes.forEach(n=>{n.x=colX[n.d];n.kids.forEach(ch=>links.push([n,ch]))});
+  return{nodes,links,W:colX[colX.length-1]+colW[colW.length-1]+24,H:y+4};
+}
+function mmSVG(){
+  const L=mmLayout(mmTree());
+  const lab=n=>{if(n.w<210)return n.l;const max=Math.floor((n.w-46-(n.c?10:0))/7.1),s=[...n.l];return s.length>max?s.slice(0,max-1).join("")+"…":n.l};
+  const link=([a,b])=>{const x1=a.x+a.w+(a.c?9:0),x2=b.x,mx=(x1+x2)/2;return `<path class="mm-l k-${b.k}" d="M${x1} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${x2} ${b.y}"/>`};
+  const node=n=>{const has=!!n.c,open=mmOpen.has(n.id);
+    return `<g class="mm-n k-${n.k} d${Math.min(n.d,2)}" data-mm="${n.id}"${n.h?` data-href="${n.h}"`:""} tabindex="0" role="button" aria-label="${esc(n.l)}${has?(open?", tap to collapse":", tap to expand"):", open page"}">
+      <rect x="${n.x}" y="${n.y-15}" width="${n.w}" height="30" rx="15"/><text x="${n.x+12}" y="${n.y+5}">${n.e} ${esc(lab(n))}</text>
+      ${has?`<circle class="mm-t" cx="${n.x+n.w}" cy="${n.y}" r="10"/><text class="mm-tt" x="${n.x+n.w}" y="${n.y+3.5}" text-anchor="middle">${open?"–":n.c.length}</text>`:""}</g>`};
+  return `<svg width="${Math.round(L.W*mmZoom)}" height="${Math.round(L.H*mmZoom)}" viewBox="0 0 ${L.W} ${L.H}" role="group" aria-label="Trip planning mind map">${L.links.map(link).join("")}${L.nodes.map(node).join("")}</svg>`;
+}
+function mmRefresh(focusId){const box=$("#mmBox");if(!box)return;const sx=box.scrollLeft,sy=box.scrollTop;box.innerHTML=mmSVG();box.scrollLeft=sx;box.scrollTop=sy;
+  if(focusId){const g=box.querySelector(`[data-mm="${focusId}"]`);if(g)g.focus({preventScroll:true})}}
+
+/* ---------- sketch notes ---------- */
+const SK=[
+ {id:"plan-trip",e:"🧭",t:"Plan a trip in 6 steps",s:"The whole app on one page",kind:"flow",links:"planner",items:[
+  ["🎯","Pick a place & season","Every state page shows its best months and ideal trip length."],
+  ["💰","Set a budget","Stay 40%, food 25%, local travel 20%, fun 15%. The calculator does the maths."],
+  ["📅","Fix your dates","Use 2027 long weekends: Ram Navami week gives 5 days for 1 leave!"],
+  ["🛂","Sort your papers","ID or passport, visa, and permits for Arunachal, Nagaland, Mizoram, Manipur."],
+  ["🚆","Book early","IRCTC opens 60 days ahead. Flights are cheaper 6–10 weeks out."],
+  ["🎒","Pack, share & go","Tick the packing list, share your day plan, save 112 and 1363."]]},
+ {id:"regions",e:"🗺️",t:"India by region",s:"Seven regions, seven moods",kind:"grid",links:"india",items:[
+  ["🏔️","North","Himalaya, Golden Temple, the Taj. Plains Oct–Mar, hills Mar–Jun."],
+  ["🏖️","West","Goa beaches, Rajasthan forts, the white Rann. Best Nov–Feb."],
+  ["🐅","Central","Tiger reserves, Khajuraho, Ujjain. Best Oct–Mar."],
+  ["🐯","East","Kolkata, Darjeeling, Puri, Bodh Gaya. Best Oct–Mar."],
+  ["🌄","Northeast","Root bridges, rhinos, monasteries. Oct–Apr; permits in 4 states."],
+  ["🌴","South","Backwaters, temples, coffee hills. Best Oct–Mar."],
+  ["🐠","Islands","Andaman and Lakshadweep reefs. Best Oct–May."],
+  ["🧭","Tip","Filter the India tab by region and trip type together."]]},
+ {id:"budget",e:"💰",t:"Where the money goes",s:"Typical split of your ground budget",kind:"pie",links:"budget",
+  pie:[["🏨","Stay",40],["🍽️","Food",25],["🚕","Local travel",20],["🎟️","Activities",15]],items:[
+  ["🚆","","Book trains 60 days ahead; budget style uses 3AC."],["📅","","Go off-season for cheaper stays."],
+  ["💳","","Use UPI, but carry cash for the hills."],["🧮","","Ladakh and islands cost more per day than Bihar or Odisha."]]},
+ {id:"packing",e:"🎒",t:"Pack like a pro",s:"Five pouches, nothing forgotten",kind:"grid",links:"checklist",items:PACK.map(g=>[g[0],g[1],g[2].slice(0,3).join(" · ")]).concat([["✅","Tick it off","Use the packing checklist in the Planner."]])},
+ {id:"safety",e:"🆘",t:"Stay safe, save these",s:"Numbers worth knowing by heart",kind:"grid",links:"safety",items:[
+  ["🚨","112","Any emergency, anywhere in India."],["🚑","108","Ambulance in most states."],["👩","1091","Women's helpline."],
+  ["🧳","1363","Tourist helpline, 24×7, many languages."],["💻","1930","Cyber and payment fraud. Never share OTPs."],["🏔️","48 hours","Rest this long on arrival above 3,000 m."]]},
+ {id:"abroad",e:"✈️",t:"First trip abroad",s:"Check these before you book",kind:"flow",links:"world",items:[
+  ["📘","Passport","Valid at least 6 months after your return date."],
+  ["🛂","Visa","Rules change often. Check the embassy's official site."],
+  ["🛡️","Insurance","Get cover that includes medical emergencies."],
+  ["💱","Money","A forex card usually beats airport counters."],
+  ["🏛️","Embassy","Save the Indian mission's contact. Register on MADAD for help."]]},
+ {id:"seasons",e:"📅",t:"Month-by-month picks",s:"Where to go in India, all year round",kind:"months",links:"festivals",items:[
+  ["Jan","🐪 Rajasthan","🌴 Kerala","🪁 Kite festival"],["Feb","🐠 Andaman","⚪ Rann of Kutch","💃 Khajuraho"],["Mar","🎨 Holi, Mathura","🪨 Hampi","🌷 Srinagar tulips"],
+  ["Apr","🏔️ Himachal","🌸 Sikkim","🍵 Darjeeling"],["May","🏞️ Shimla","🚂 Ooty","🗻 Pelling"],["Jun","🏜️ Ladakh","🏔️ Spiti","🛶 Kashmir"],
+  ["Jul","🏜️ Ladakh","🌧️ Meghalaya","⛰️ Lonavala"],["Aug","🚣 Alappuzha","🌼 Onam","🏜️ Ladakh"],["Sep","🎶 Ziro","🐘 Ganesh, Mumbai","🏜️ Ladakh"],
+  ["Oct","🪔 Durga Puja","👑 Mysuru Dasara","🏰 Rajasthan"],["Nov","🐫 Pushkar","✨ Varanasi","⚪ Rann Utsav"],["Dec","🪶 Hornbill","🏖️ Goa","🎻 Chennai music"]]},
+ {id:"permits",e:"🛂",t:"Permit cheat sheet",s:"Even Indian citizens need these",kind:"grid",links:"permits",items:[
+  ["🌄","Inner Line Permit","Arunachal, Nagaland, Mizoram and Manipur. Apply online before you go."],
+  ["🏜️","Ladakh","No ILP for Indians, but carry the paid environment-fee receipt."],
+  ["🏔️","Sikkim","Tsomgo, Nathula, North Sikkim via a registered tour operator."],
+  ["🐚","Lakshadweep","Entry permit for every visitor, Indian or foreign."],
+  ["🛕","Char Dham","Register online before your yatra."],
+  ["🇧🇹","Bhutan","No visa for Indians, but an entry permit and a nightly fee."]]}
+];
+function skSVG(n,sfx=""){
+  const R=rng(hashStr(n.id)),j=a=>+((R()-.5)*a).toFixed(1),W=360;let g="",y;
+  const box=(x,y,w,h)=>{let p="";for(let k=0;k<2;k++)p+=`<path class="${k?"sk-ink2":"sk-ink"}" d="M${x+j(4)} ${y+j(4)} Q${x+w/2} ${y+j(5)} ${x+w+j(4)} ${y+j(4)} Q${x+w+j(5)} ${y+h/2} ${x+w+j(4)} ${y+h+j(4)} Q${x+w/2} ${y+h+j(5)} ${x+j(4)} ${y+h+j(4)} Q${x+j(5)} ${y+h/2} ${x+j(4)} ${y+j(4)}"/>`;return p};
+  const arrow=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2+j(30),my=(y1+y2)/2,a=Math.atan2(y2-my,x2-mx),h=(t)=>`l${(9*Math.cos(a+t)).toFixed(1)} ${(9*Math.sin(a+t)).toFixed(1)}`;
+    return `<path class="sk-arrow" d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${x2} ${y2} ${h(2.6)} M${x2} ${y2} ${h(-2.6)}"/>`};
+  const hl=(x,y,w,i)=>`<path class="hl${i%5}" d="M${x-4} ${y-13+j(2)} L${x+w+j(4)} ${y-14+j(2)} L${x+w+3+j(3)} ${y+4+j(2)} L${x-3} ${y+3+j(2)}Z"/>`;
+  const content=(x,y,w,it,i,cw)=>{ // returns [svg,height]
+    let s="",yy=y+24;const hl1=it[1]?wrapText(it[1],Math.floor((w-48)/8)):[];
+    s+=`<text class="sk-e" x="${x+10}" y="${y+27}">${it[0]}</text>`;
+    hl1.forEach((l,k)=>{s+=hl(x+40,yy+k*17,Math.min(w-48,l.length*8),i)+svgLines([l],x+40,yy+k*17,17,"sk-h")});
+    const body=wrapText(it[2],Math.floor((w-(hl1.length?20:50))/(cw||6.4)));const by=hl1.length?yy+hl1.length*17+2:yy;
+    s+=svgLines(body,hl1.length?x+12:x+40,by,16,"sk-b");
+    return [s,(by-y)+body.length*16+(hl1.length?6:8)];
+  };
+  const fs=Math.min(25,Math.floor(320/(([...n.t].length+2)*.6)));
+  g+=`<text class="sk-t" x="${W/2}" y="42" text-anchor="middle" style="font-size:${fs}px">${n.e} ${esc(n.t)}</text>`;
+  const tl=Math.min(320,[...n.t].length*12+44),x0=W/2-tl/2;
+  g+=`<path class="sk-wave" d="M${x0} 54 ${Array.from({length:8},(_,i)=>`Q${x0+tl/8*(i+.5)} ${i%2?59:49} ${x0+tl/8*(i+1)} 54`).join(" ")}"/>`;
+  y=58;if(n.s){y+=19;g+=`<text class="sk-s" x="${W/2}" y="${y}" text-anchor="middle">${esc(n.s)}</text>`}
+  y+=20;
+  if(n.kind==="flow"){
+    const w=232;let prev=null;
+    n.items.forEach((it,i)=>{const x=i%2?W-16-w:16;const [s,h]=content(x,y,w,it,i);
+      if(prev)g+=arrow(prev[0]+(i%2?w*.75:w*.25),prev[1]+6,x+w/2+(i%2?-30:30),y-6);
+      g+=box(x,y,w,h)+`<circle class="sl${i%5}" cx="${x+2}" cy="${y+2}" r="11"/><text class="sk-num" x="${x+2}" y="${y+6.5}" text-anchor="middle">${i+1}</text>`+s;
+      prev=[x,y+h];y+=h+36});
+    y-=16;
+  }else if(n.kind==="grid"){
+    const w=158;
+    for(let i=0;i<n.items.length;i+=2){
+      const a=content(16,y,w,n.items[i],i,6.2),b=n.items[i+1]?content(W-16-w,y,w,n.items[i+1],i+1,6.2):["",0],h=Math.max(a[1],b[1]);
+      g+=box(16,y,w,h)+a[0];if(n.items[i+1])g+=box(W-16-w,y,w,h)+b[0];y+=h+14}
+  }else if(n.kind==="pie"){
+    const cx=96,cy=y+82,r=70;let a0=-Math.PI/2;
+    n.pie.forEach((p,i)=>{const a1=a0+p[2]/100*Math.PI*2,lg=p[2]>50?1:0,X=t=>(cx+r*Math.cos(t)).toFixed(1),Y=t=>(cy+r*Math.sin(t)).toFixed(1);
+      g+=`<path class="sl${i%5}" opacity=".75" d="M${cx} ${cy} L${X(a0)} ${Y(a0)} A${r} ${r} 0 ${lg} 1 ${X(a1)} ${Y(a1)}Z"/><path class="sk-ink" d="M${cx} ${cy} L${(+X(a0)+j(3)).toFixed(1)} ${(+Y(a0)+j(3)).toFixed(1)}"/>`;
+      const am=(a0+a1)/2;g+=`<text class="sk-h" x="${(cx+r*.62*Math.cos(am)).toFixed(1)}" y="${(cy+r*.62*Math.sin(am)+5).toFixed(1)}" text-anchor="middle">${p[2]}%</text>`;a0=a1});
+    g+=`<circle class="sk-ink" cx="${cx}" cy="${cy}" r="${r}"/><circle class="sk-ink2" cx="${cx+j(3)}" cy="${cy+j(3)}" r="${r+1.5}"/>`;
+    n.pie.forEach((p,i)=>{const ly=y+30+i*30;g+=`<rect class="sl${i%5}" x="196" y="${ly-12}" width="14" height="14" rx="3"/><text class="sk-e" x="216" y="${ly+3}" style="font-size:15px">${p[0]}</text><text class="sk-h" x="238" y="${ly}">${p[1]}</text>`});
+    y=cy+r+28;g+=`<text class="sk-h" x="16" y="${y}">💡 Money-saving tips</text>`;y+=8;
+    n.items.forEach((it,i)=>{const L=wrapText(it[2],44);g+=`<text class="sk-e" x="18" y="${y+22}" style="font-size:15px">${it[0]}</text>`+svgLines(L,44,y+20,16,"sk-b");y+=L.length*16+10});
+    y+=6;
+  }else if(n.kind==="months"){
+    const w=104,gap=8;
+    for(let r=0;r<4;r++){let h=0,cells=[];
+      for(let c=0;c<3;c++){const it=n.items[r*3+c],x=16+c*(w+gap);let s=hl(x+10,y+22,34,r*3+c)+`<text class="sk-h" x="${x+10}" y="${y+22}">${it[0]}</text>`,yy=y+42;
+        it.slice(1).forEach(p=>{const L=wrapText(p,15);s+=svgLines(L,x+8,yy,14,"sk-b");yy+=L.length*14+4});cells.push([x,s]);h=Math.max(h,yy-y+2)}
+      cells.forEach(([x,s])=>g+=box(x,y,w,h)+s);y+=h+gap}
+    y+=6;
+  }
+  const H=Math.ceil(y+14),pid="skd-"+n.id+sfx;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch note: ${esc(n.t)}"><defs><pattern id="${pid}" width="16" height="16" patternUnits="userSpaceOnUse"><circle class="sk-dotc" cx="2" cy="2" r="1"/></pattern></defs>
+    <rect class="sk-paper" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#${pid})"/>${g}</svg>`;
+}
+
+/* ---------- flashcards ---------- */
+const DECKS=[
+ {id:"capitals",e:"🏛️",t:"State capitals",make:()=>STATES.map(s=>[s[2]+" "+s[1],"What is the capital?",s[5],""])},
+ {id:"famous",e:"✨",t:"Famous for…",make:()=>STATES.map(s=>[s[8],"Which state or UT is this?",s[2]+" "+s[1],""])},
+ {id:"food",e:"🍛",t:"Taste of India",make:()=>STATES.map(s=>[s[9],"Which state's food is this?",s[2]+" "+s[1],""])},
+ {id:"seasons",e:"📅",t:"Best time to visit",make:()=>STATES.map(s=>[s[2]+" "+s[1],"When should you go?",months(s[6]),"Ideal trip: "+s[7]+" days"])},
+ {id:"cities",e:"📍",t:"Which state is this city in?",make:()=>STATES.flatMap(s=>s[10].filter(c=>c[0]!==s[1]).map(c=>[c[1]+" "+c[0],"Which state or UT is it in?",s[2]+" "+s[1],c[3].split("|")[0]]))},
+ {id:"airports",e:"✈️",t:"Airport codes",make:()=>{const seen=new Set(),o=[];
+   STATES.forEach(s=>s[10].forEach(c=>{if(c[2]&&!seen.has(c[2])){seen.add(c[2]);o.push(["✈️ "+c[2],"Which place's airport code?",c[0],s[1]])}}));
+   WORLD.forEach(ct=>ct.c.forEach(co=>co[6].forEach(c=>{if(c[2]&&!seen.has(c[2])){seen.add(c[2]);o.push(["✈️ "+c[2],"Which place's airport code?",c[0],co[1]])}})));return o}},
+ {id:"currency",e:"💵",t:"World currencies",make:()=>WORLD.flatMap(ct=>ct.c.map(c=>[c[2]+" "+c[1],"Which currency is used?",c[4],ct.name]))},
+ {id:"festivals",e:"🎉",t:"Festivals",make:()=>FEST.map(f=>[f[2]+" "+f[1],"Where and when?",f[5],f[3]])},
+ {id:"emergency",e:"🆘",t:"Emergency numbers",make:()=>HELPLINES.map(h=>["📞 "+h[1],"What is this India helpline for?",h[2],""])
+   .concat(WORLD.flatMap(ct=>ct.c.filter(c=>EMG[c[0]]).map(c=>[c[2]+" "+c[1],"Local emergency numbers?",EMG[c[0]][0],EMG[c[0]][1]])))},
+ {id:"permits",e:"🛂",t:"Permits",make:()=>PERMITS.map(p=>[p.e+" "+p.n,"What permit or rule applies?",p.k,p.who])}
+];
+let fc=null;
+const fcKnown=id=>new Set(store.get("fc_"+id,[]));
+function fcStart(id,reset){const d=DECKS.find(x=>x.id===id);if(!d)return false;const cards=d.make();if(reset)store.set("fc_"+id,[]);const k=fcKnown(id);
+  fc={id,d,cards,order:cards.map((_,i)=>i).filter(i=>!k.has(i)).sort(()=>Math.random()-.5),flip:false};return true}
+function fcHTML(){
+  const total=fc.cards.length,known=total-fc.order.length;
+  const top=`<div class="sec-h"><span class="small muted">${known} of ${total} learned</span><span class="btnrow"><button class="link" data-fc="shuffle">🔀 Shuffle</button><button class="link" data-fc="reset">↺ Reset</button></span></div>
+    <div class="progress"><i style="width:${known/total*100}%"></i></div>`;
+  if(!fc.order.length)return top+`<div class="empty"><div class="e">🎉</div><h2>Deck complete!</h2><p>You learned all ${total} cards.</p>
+    <div class="btnrow" style="justify-content:center"><button class="fab" data-fc="reset">↺ Study again</button><a class="ghost" href="#flashcards">🃏 Other decks</a></div></div>`;
+  const c=fc.cards[fc.order[0]],sz=s=>[...s].length>26?' style="font-size:1.2rem"':"";
+  return top+`<div class="fc-wrap"><button class="fc${fc.flip?" flip":""}" data-fc="flip" aria-live="polite" aria-label="${fc.flip?"Answer: "+esc(c[2]):"Question: "+esc(c[0])+". "+esc(c[1])+" Tap to flip."}">
+      <span class="fc-face fc-front"><span class="q">${esc(fc.d.e+" "+fc.d.t)}</span><span class="big"${sz(c[0])}>${esc(c[0])}</span><span class="q">${esc(c[1])}</span><span class="tapnote">👆 Tap to see the answer</span></span>
+      <span class="fc-face fc-back"><span class="q">Answer</span><span class="big"${sz(c[2])}>${esc(c[2])}</span>${c[3]?`<span class="q">${esc(c[3])}</span>`:""}<span class="tapnote">👆 Tap to flip back</span></span></button></div>
+    <div class="fc-ctrl"><button class="fc-again" data-fc="again">😕 Again</button><button class="fc-got" data-fc="got">✅ Got it</button></div>
+    <p class="note" style="text-align:center">${fc.order.length} card${fc.order.length>1?"s":""} to go · keyboard: Space flips, ← again, → got it</p>`;
+}
+function fcAct(a){
+  if(!fc)return;
+  if(a==="flip"){fc.flip=!fc.flip;const b=$(".fc");if(b){b.classList.toggle("flip",fc.flip);const c=fc.cards[fc.order[0]];
+    b.setAttribute("aria-label",fc.flip?"Answer: "+c[2]:"Question: "+c[0]+". "+c[1]+" Tap to flip.")}return}
+  if(a==="got"&&fc.order.length){const k=fcKnown(fc.id);k.add(fc.order.shift());store.set("fc_"+fc.id,[...k]);if(!fc.order.length)toast("🎉 Deck complete!")}
+  if(a==="again"&&fc.order.length)fc.order.push(fc.order.shift());
+  if(a==="shuffle")fc.order.sort(()=>Math.random()-.5);
+  if(a==="reset")fcStart(fc.id,true);
+  fc.flip=false;const box=$("#fcBox");if(box)box.innerHTML=fcHTML();
+}
+
+/* ---------- comics ---------- */
+const CH={
+ riya:{n:"Riya",skin:"#a5694a",shirt:"#13887a",hair:"#1d1410",pants:"#2c3e66"},
+ arjun:{n:"Arjun",skin:"#8a573a",shirt:"#3a6fd8",hair:"#1d1410",pants:"#3a3a3a",cap:"#f2a516"},
+ dadaji:{n:"Dadaji",skin:"#b98361",shirt:"#f1ead8",hair:"#f4f4f4",pants:"#cfc6ae"},
+ tout:{n:"Tout",skin:"#7c4b2f",shirt:"#d4462b",hair:"#120c09",pants:"#4a3b2a"},
+ guide:{n:"Guide",skin:"#9d6744",shirt:"#2f7d4f",hair:"#120c09",pants:"#3b3b3b",hat:"#c0392b"}
+};
+function person(who,x,mood,f,pose){
+  const c=CH[who],B=250,hy=B-108,L="cline";f=f||1;let s="";
+  s+=`<rect x="${x-13}" y="${B-44}" width="11" height="42" rx="4" fill="${c.pants}" class="${L}"/><rect x="${x+2}" y="${B-44}" width="11" height="42" rx="4" fill="${c.pants}" class="${L}"/>`;
+  s+=`<ellipse cx="${x-7+f*3}" cy="${B-2}" rx="9" ry="4.5" fill="#2a2a2a"/><ellipse cx="${x+8+f*3}" cy="${B-2}" rx="9" ry="4.5" fill="#2a2a2a"/>`;
+  if(who==="riya")s+=`<rect x="${x-f*24-10}" y="${B-86}" width="20" height="36" rx="6" fill="#f2a516" class="${L}"/>`;
+  const long=who==="riya"||who==="dadaji",bot=B-(long?30:42);
+  s+=`<path d="M${x-19} ${B-86} Q${x} ${B-94} ${x+19} ${B-86} L${x+24} ${bot} L${x-24} ${bot}Z" fill="${c.shirt}" class="${L}"/>`;
+  if(who==="tout")s+=`<path d="M${x-12} ${B-88} V${B-44} M${x} ${B-90} V${B-44} M${x+12} ${B-88} V${B-44} M${x-21} ${B-70} H${x+21} M${x-22} ${B-56} H${x+22}" stroke="#7a1f10" stroke-width="1.2" opacity=".6"/>`;
+  if(who==="riya")s+=`<path d="M${x-f*14} ${B-90} L${x-f*6} ${B-58}" stroke="#a86f0a" stroke-width="4"/>`;
+  const arm=(side,up,phone)=>{const sx=x+side*18,sy=B-82;
+    if(phone)return `<path d="M${sx} ${sy} Q${sx+side*14} ${sy+14} ${x+side*15} ${hy+8}" fill="none" stroke="${c.shirt}" stroke-width="9" stroke-linecap="round"/><rect x="${x+side*15-4}" y="${hy-4}" width="8" height="15" rx="2" fill="#222"/><circle cx="${x+side*15}" cy="${hy+12}" r="5" fill="${c.skin}"/>`;
+    const ex=up?sx+side*16:sx+side*9,ey=up?sy-34:sy+34,mx=up?sx+side*18:sx+side*12,my=up?sy-8:sy+16;
+    return `<path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${c.shirt}" stroke-width="9" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="5.5" fill="${c.skin}" class="${L}"/>`};
+  s+=arm(-f,false,false)+arm(f,pose==="up",pose==="phone");
+  if(who==="dadaji")s+=`<path d="M${x-f*27} ${B-48} L${x-f*31} ${B}" stroke="#6b4b2a" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<rect x="${x-5}" y="${hy+15}" width="10" height="12" fill="${c.skin}"/>`;
+  if(who==="riya")s+=`<ellipse cx="${x-f*21}" cy="${hy+4}" rx="8" ry="13" fill="${c.hair}"/>`;
+  s+=`<circle cx="${x}" cy="${hy}" r="20" fill="${c.skin}" class="${L}"/>`;
+  if(who==="riya")s+=`<path d="M${x-21} ${hy+2} Q${x-22} ${hy-25} ${x} ${hy-22} Q${x+22} ${hy-25} ${x+21} ${hy+2} Q${x+12} ${hy-12} ${x+f*2} ${hy-13} Q${x-12} ${hy-12} ${x-21} ${hy+2}Z" fill="${c.hair}"/>`;
+  if(who==="arjun")s+=`<path d="M${x-20} ${hy-4} Q${x} ${hy-30} ${x+20} ${hy-4}Z" fill="${c.cap}" class="${L}"/><ellipse cx="${x+f*17}" cy="${hy-6}" rx="12" ry="3.5" fill="${c.cap}" class="${L}"/>`;
+  if(who==="tout")s+=`<path d="M${x-20} ${hy-3} Q${x-14} ${hy-24} ${x+4} ${hy-21} Q${x+20} ${hy-20} ${x+20} ${hy-3} Q${x+8} ${hy-14} ${x-20} ${hy-3}Z" fill="${c.hair}"/>`;
+  if(who==="guide")s+=`<path d="M${x-20} ${hy-5} Q${x} ${hy-34} ${x+20} ${hy-5}Z" fill="${c.hat}" class="${L}"/><rect x="${x-21}" y="${hy-9}" width="42" height="7" rx="3" fill="#f2a516" class="${L}"/><circle cx="${x}" cy="${hy-26}" r="5" fill="#f2a516" class="${L}"/>`;
+  if(who==="dadaji")s+=`<circle cx="${x-19}" cy="${hy-5}" r="7" fill="${c.hair}"/><circle cx="${x+19}" cy="${hy-5}" r="7" fill="${c.hair}"/>`;
+  const ex=f*2,ey=mood==="think"?-5:-2;
+  if(who==="tout")s+=`<rect x="${x-14+ex}" y="${hy-7}" width="28" height="8" rx="3" fill="#111"/>`;
+  else s+=`<circle cx="${x-7+ex}" cy="${hy+ey}" r="2.6" fill="#1d1d1d"/><circle cx="${x+7+ex}" cy="${hy+ey}" r="2.6" fill="#1d1d1d"/>`;
+  if(who==="dadaji")s+=`<circle cx="${x-7+ex}" cy="${hy-2}" r="6" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="${x+7+ex}" cy="${hy-2}" r="6" fill="none" stroke="#333" stroke-width="1.5"/><path d="M${x-8+ex} ${hy+8} Q${x+ex} ${hy+4} ${x+8+ex} ${hy+8}" stroke="#f4f4f4" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const mx=x+ex,my=hy+(who==="dadaji"?13:9);
+  const M={happy:`<path d="M${mx-7} ${my-2} Q${mx} ${my+6} ${mx+7} ${my-2}" class="${L}" fill="#7a2b2b"/>`,
+    worried:`<path d="M${mx-6} ${my+3} Q${mx} ${my-3} ${mx+6} ${my+3}" class="${L}" fill="none"/><path d="M${x-11+ex} ${hy-7} L${x-4+ex} ${hy-10} M${x+11+ex} ${hy-7} L${x+4+ex} ${hy-10}" class="${L}"/>`,
+    surprised:`<ellipse cx="${mx}" cy="${my+1}" rx="3.5" ry="4.5" fill="#5a1d1d"/><path d="M${x-11+ex} ${hy-11} Q${x-7+ex} ${hy-14} ${x-3+ex} ${hy-11} M${x+3+ex} ${hy-11} Q${x+7+ex} ${hy-14} ${x+11+ex} ${hy-11}" class="${L}" fill="none"/>`,
+    sick:`<path d="M${mx-7} ${my+1} q2 -3 4 0 t4 0 t4 0" class="${L}" fill="none"/><path d="M${x+f*21} ${hy-12} q4 6 0 9 q-4 -3 0 -9z" fill="#5fb7ea"/><circle cx="${x-10+ex}" cy="${hy+5}" r="4" fill="#9ccf7a" opacity=".6"/><circle cx="${x+10+ex}" cy="${hy+5}" r="4" fill="#9ccf7a" opacity=".6"/>`,
+    think:`<path d="M${mx-3} ${my+1} L${mx+5} ${my}" class="${L}"/><text x="${x+f*24}" y="${hy-22}" font-size="16" font-weight="700" fill="#1d1d1d" font-family="sans-serif">?</text>`,
+    neutral:`<path d="M${mx-5} ${my} L${mx+5} ${my}" class="${L}"/>`};
+  return s+(M[mood]||M.neutral);
+}
+const BG={
+ home:`<rect width="300" height="260" fill="#f6e7cf"/><rect y="200" width="300" height="60" fill="#c99b6d"/><rect x="128" y="150" width="44" height="50" rx="4" fill="#13887a" opacity=".85"/><ellipse cx="150" cy="140" rx="22" ry="16" fill="#3aa35b"/><rect x="141" y="176" width="18" height="24" fill="#b5543a"/>`,
+ station:`<rect width="300" height="260" fill="#dfe8ee"/><rect width="300" height="16" fill="#6b7c8a"/><rect y="76" width="300" height="112" fill="#0d6b5f"/>${[0,1,2,3,4,5].map(i=>`<rect x="${10+i*50}" y="96" width="34" height="26" rx="3" fill="#bfe3f5"/>`).join("")}<rect y="150" width="300" height="8" fill="#f2a516"/><rect y="188" width="300" height="72" fill="#b9b4aa"/><rect y="196" width="300" height="5" fill="#f2c12e"/><rect x="112" y="128" width="76" height="18" fill="#1d4f8c"/><text x="150" y="141" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">PLATFORM 1</text>`,
+ mountains:`<rect width="300" height="260" fill="#a9dbf3"/><path d="M0 180 L60 110 L110 170 L180 90 L240 165 L300 115 V210 H0Z" fill="#8ea3b8"/><path d="M60 110 L48 124 L66 122 L74 127Z M180 90 L166 107 L184 104 L196 110Z M300 115 L286 128 L300 128Z" fill="#fff"/><rect y="205" width="300" height="55" fill="#cdb58a"/><path d="M0 120 Q150 150 300 112" stroke="#555" stroke-width="1" fill="none"/>${Array.from({length:13},(_,i)=>{const x=10+i*22,y=121+Math.sin(i/12*Math.PI)*18;return `<path d="M${x} ${y} l12 0 l-6 12z" fill="${["#d4462b","#f2a516","#2f7fbf","#3aa35b","#ffffff"][i%5]}"/>`}).join("")}`,
+ lake:`<rect width="300" height="260" fill="#a9dbf3"/><path d="M0 160 L70 100 L130 150 L200 85 L260 145 L300 110 V185 H0Z" fill="#8ea3b8"/><path d="M70 100 L58 112 L76 111Z M200 85 L187 101 L206 98Z" fill="#fff"/><rect y="180" width="300" height="30" fill="#2f86cf"/><path d="M20 190 h40 M110 198 h50 M200 189 h60" stroke="#9fd0f5" stroke-width="2"/><rect y="208" width="300" height="52" fill="#d8c39a"/>`,
+ beach:`<rect width="300" height="260" fill="#8fd0f2"/><circle cx="262" cy="34" r="20" fill="#ffd24d"/><rect y="150" width="300" height="50" fill="#2aa3c9"/><path d="M10 165 q10 -6 20 0 M120 175 q10 -6 20 0 M220 162 q10 -6 20 0" stroke="#fff" stroke-width="2" fill="none"/><rect y="196" width="300" height="64" fill="#f0d49a"/><path d="M150 205 Q146 170 154 130" stroke="#7a5230" stroke-width="7" fill="none"/><path d="M154 130 q-30 -6 -40 12 M154 130 q30 -8 40 10 M154 130 q-14 -20 -34 -18 M154 130 q14 -22 34 -18" stroke="#2f8f4f" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+ street:`<rect width="300" height="260" fill="#cfe6f2"/><rect x="0" y="80" width="62" height="125" fill="#e0a96d"/><rect x="62" y="110" width="50" height="95" fill="#9fc5b5"/><rect x="112" y="70" width="72" height="135" fill="#d98a7a"/><rect x="184" y="100" width="58" height="105" fill="#b8a9d9"/><rect x="242" y="84" width="58" height="121" fill="#e8c56b"/>${[[12,100],[36,100],[74,126],[124,90],[150,90],[196,118],[254,104],[278,104]].map(([a,b])=>`<rect x="${a}" y="${b}" width="12" height="14" fill="#fff8" />`).join("")}<rect x="114" y="160" width="72" height="18" fill="#1d4f8c"/><text x="150" y="172" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="sans-serif">PREPAID TAXI</text><rect y="205" width="300" height="55" fill="#9a9a9a"/>`,
+ office:`<rect width="300" height="260" fill="#e3ecf2"/><rect x="104" y="128" width="92" height="20" fill="#1d4f8c"/><text x="150" y="142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="sans-serif">PASSPORT OFFICE</text><rect x="118" y="160" width="64" height="40" fill="#8b6a4e"/><rect y="200" width="300" height="60" fill="#b7c4cc"/>`,
+ night:`<rect width="300" height="260" fill="#2b3a5a"/><rect x="122" y="118" width="56" height="50" fill="#0f1a33" stroke="#8a7350" stroke-width="3"/><circle cx="160" cy="134" r="8" fill="#f4f1c9"/><circle cx="135" cy="128" r="1.5" fill="#fff"/><circle cx="142" cy="152" r="1.2" fill="#fff"/><circle cx="150" cy="190" r="46" fill="#ffd24d" opacity=".18"/><rect y="205" width="300" height="55" fill="#3a2f4a"/>`
+};
+function comicPanel(p,i){
+  let bubbles="",yl=p.cap?36:8,yr=p.cap?36:8;
+  p.say.forEach(b=>{const sp=p.ch.find(c=>c[0]===b[0])||p.ch[0],lines=wrapText(b[1],20);
+    const w=Math.min(140,Math.max(...lines.map(l=>[...l].length))*6.1+20),h=lines.length*14+12,left=sp[1]<150,x=left?8:292-w,y=left?yl:yr;
+    if(left)yl+=h+8;else yr+=h+8;
+    const tx=Math.max(x+16,Math.min(x+w-16,sp[1])),tipY=Math.max(y+h+8,108),tipX=sp[1]+(left?6:-6);
+    bubbles+=`<path class="bub" d="M${x+10} ${y} H${x+w-10} Q${x+w} ${y} ${x+w} ${y+10} V${y+h-10} Q${x+w} ${y+h} ${x+w-10} ${y+h} H${tx+6} L${tipX} ${tipY} L${tx-6} ${y+h} H${x+10} Q${x} ${y+h} ${x} ${y+h-10} V${y+10} Q${x} ${y} ${x+10} ${y}Z"/>`+svgLines(lines,x+w/2,y+17,14,"bubt","middle")});
+  const cap=p.cap?`<rect class="capbox" x="5" y="5" width="${Math.min(220,[...p.cap].length*6+18)}" height="22"/><text class="capt" x="13" y="20">${esc(p.cap)}</text>`:"";
+  const label=(p.cap?p.cap+". ":"")+p.say.map(s=>CH[s[0]].n+" says: "+s[1]).join(" ");
+  return `<svg viewBox="0 0 300 260" role="img" aria-label="Panel ${i+1}. ${esc(label)}">${BG[p.bg]}${p.ch.map(c=>person(c[0],c[1],c[2],c[3],c[4])).join("")}${cap}${bubbles}</svg>`;
+}
+const COMICS=[
+ {id:"first-trip",e:"🏔️",t:"Riya Plans Her First Trip",cast:"Riya and Arjun",go:["planner","🧳 Open the Planner"],
+  lesson:"Season first, then budget, dates, early bookings, packing, and sharing your plan.",panels:[
+  {bg:"home",cap:"Bengaluru, a Sunday",ch:[["riya",80,"think",1],["arjun",220,"happy",-1]],say:[["riya","I want to see the mountains! Where do I start?"],["arjun","Start with the season. Open Yatra!"]]},
+  {bg:"home",ch:[["riya",80,"happy",1,"phone"],["arjun",220,"happy",-1,"up"]],say:[["riya","Himachal is best from March to June."],["arjun","Ram Navami week: 5 days for 1 leave!"]]},
+  {bg:"home",ch:[["riya",80,"worried",1],["arjun",220,"happy",-1]],say:[["riya","But can we afford it?"],["arjun","The budget calculator splits stay, food and travel."]]},
+  {bg:"station",cap:"60 days before the trip",ch:[["riya",80,"happy",1,"up"],["arjun",220,"surprised",-1]],say:[["riya","IRCTC booking opened. Tickets done!"],["arjun","Wow, confirmed berths!"]]},
+  {bg:"home",ch:[["riya",80,"happy",1],["arjun",220,"think",-1]],say:[["riya","ID, jacket, medicines… all ticked!"],["arjun","Share the day plan with Amma too."]]},
+  {bg:"mountains",cap:"Shimla, two weeks later",ch:[["riya",80,"happy",1,"up"],["arjun",220,"happy",-1,"up"]],say:[["riya","Planned well, travelled happy!"],["arjun","Next stop: Manali!"]]}]},
+ {id:"ladakh-altitude",e:"🏜️",t:"Dadaji Goes to Ladakh",cast:"Dadaji, Riya and a local guide",go:["safety","🆘 Safety tips"],
+  lesson:"Above 3,000 m, rest for 48 hours, drink water, skip alcohol, and go lower at once if symptoms get worse.",panels:[
+  {bg:"mountains",cap:"Leh, 3,500 m up",ch:[["dadaji",80,"happy",1,"up"],["riya",220,"worried",-1]],say:[["dadaji","Chalo! Let's see Pangong today itself!"],["riya","Dadaji, first we rest for 48 hours."]]},
+  {bg:"mountains",ch:[["dadaji",80,"surprised",1],["guide",220,"neutral",-1]],say:[["dadaji","Even me? I climbed hills in my youth!"],["guide","Thin air here. Drink water, walk slowly, no alcohol."]]},
+  {bg:"night",cap:"That night",ch:[["dadaji",80,"sick",1],["riya",220,"worried",-1]],say:[["dadaji","My head hurts a little…"],["riya","That's an early sign. Rest and drink water."]]},
+  {bg:"mountains",cap:"Day 3",ch:[["dadaji",80,"happy",1],["riya",220,"happy",-1,"phone"]],say:[["dadaji","Feeling fresh now!"],["riya","Fee receipt for Pangong printed. Let's go!"]]},
+  {bg:"lake",ch:[["dadaji",80,"happy",1,"up"],["guide",220,"neutral",-1]],say:[["dadaji","Look at that blue water!"],["guide","If the headache gets worse, we drive lower at once."]]},
+  {bg:"lake",ch:[["riya",80,"happy",1],["dadaji",220,"happy",-1,"up"]],say:[["riya","Slow and steady at altitude."],["dadaji","Safe travel is the best travel!"]]}]},
+ {id:"hotel-scam",e:"🎭",t:"The \"Hotel Is Closed\" Trick",cast:"Riya, Arjun and a tout",go:["safety","🆘 Safety tips"],
+  lesson:"Check things yourself, book through official counters and apps, agree fares first, and never share OTPs. Fraud? Call 1930.",panels:[
+  {bg:"station",cap:"New Delhi station, 6 am",ch:[["riya",80,"surprised",1],["tout",220,"happy",-1,"up"]],say:[["riya","Closed? But I booked it yesterday…"],["tout","Madam! Your hotel is closed. I know a better one!"]]},
+  {bg:"station",ch:[["riya",80,"think",1],["arjun",220,"neutral",-1]],say:[["riya","Hmm, sounds odd."],["arjun","Classic trick! Let's call the hotel ourselves."]]},
+  {bg:"station",ch:[["riya",80,"happy",1,"phone"],["tout",220,"worried",-1]],say:[["riya","The hotel is open and waiting for us!"],["tout","Er… maybe I made a mistake…"]]},
+  {bg:"street",cap:"Outside the station",ch:[["riya",80,"happy",1],["arjun",220,"happy",-1,"up"]],say:[["riya","And we agree the fare first."],["arjun","Use the prepaid taxi booth or an app cab."]]},
+  {bg:"street",ch:[["riya",80,"worried",1],["tout",220,"happy",-1,"up"]],say:[["riya","No thanks. That's a scam!"],["tout","Special gem deal! Big export profit!"]]},
+  {bg:"street",ch:[["riya",80,"happy",1,"up"],["arjun",220,"happy",-1]],say:[["riya","Never share OTPs with anyone."],["arjun","Fraud? Call 1930. Emergency? 112."]]}]},
+ {id:"passport",e:"📘",t:"Passport Panic",cast:"Arjun and Riya",go:["world","🌍 Explore abroad"],
+  lesson:"Many countries want your passport valid for 6 months beyond your trip. Check visa rules on the embassy site, get insurance, and save the Indian mission's number.",panels:[
+  {bg:"home",ch:[["arjun",80,"happy",1,"up"],["riya",220,"think",-1]],say:[["arjun","Bali in March! Bags packed!"],["riya","Wait. When does your passport expire?"]]},
+  {bg:"home",ch:[["arjun",80,"surprised",1],["riya",220,"worried",-1]],say:[["arjun","In May… that's fine, right?"],["riya","Many countries need 6 months' validity!"]]},
+  {bg:"office",cap:"Passport office",ch:[["arjun",80,"happy",1],["riya",220,"happy",-1]],say:[["arjun","Renewed! Visa rules checked on the embassy site."],["riya","Smart move!"]]},
+  {bg:"beach",cap:"Bali, two months later",ch:[["arjun",80,"happy",1,"up"],["riya",220,"happy",-1,"up"]],say:[["arjun","Insurance, forex card, embassy number: done!"],["riya","Now that's a smart traveller!"]]}]}
+];
+
+/* ---------- learn views ---------- */
+V.learn=()=>{
+  const cards=DECKS.reduce((a,d)=>a+d.make().length,0);
+  return {title:"🎓 Learn",tab:"learn",html:`
+  <div class="wrap">
+    <section class="section"><p style="margin:0">Learn India and the world the fun way. Everything here comes from the app's own travel guide.</p>
+      <div class="learngrid">
+        <a class="learncard lc-mm" href="#mindmap"><span class="e">🧠</span><b>Mind Map</b><span>See how states, countries, trip types and steps connect</span></a>
+        <a class="learncard lc-sk" href="#sketches"><span class="e">✏️</span><b>Sketch Notes</b><span>${SK.length} hand-drawn cheat sheets</span></a>
+        <a class="learncard lc-fc" href="#flashcards"><span class="e">🃏</span><b>Flashcards</b><span>${DECKS.length} decks · ${cards} cards</span></a>
+        <a class="learncard lc-cm" href="#comics"><span class="e">💬</span><b>Comics</b><span>${COMICS.length} short stories with travel lessons</span></a>
+      </div></section>
+    <section class="section"><div class="sec-h"><h2>✏️ Featured sketch note</h2><a href="#sketches">All</a></div>
+      <a class="sk" href="#sketch-${SK[0].id}" aria-label="Open sketch note ${esc(SK[0].t)}">${skSVG(SK[0],"f")}</a></section>
+  </div>`};
+};
+V.mindmap=()=>({title:"🧠 Mind Map",tab:"learn",back:"learn",html:`
+  ${crumbs([["Learn","learn"],["Mind map",""]])}
+  <div class="wrap"><section class="section">
+    <p class="small muted" style="margin:0">Tap a coloured bubble to open or close it. Tap a place to open its page. Scroll sideways to follow the branches.</p>
+    <div class="toolbar">
+      <button class="mini" data-mmact="india">🇮🇳 India</button><button class="mini" data-mmact="world">🌍 World</button>
+      <button class="mini" data-mmact="all">➕ Open all</button><button class="mini" data-mmact="none">➖ Close all</button>
+      <button class="mini" data-mmact="zin" aria-label="Zoom in">🔍＋</button><button class="mini" data-mmact="zout" aria-label="Zoom out">🔍－</button>
+    </div>
+    <div class="mmbox" id="mmBox">${mmSVG()}</div>
+  </section></div>`});
+V.sketches=()=>({title:"✏️ Sketch Notes",tab:"learn",back:"learn",html:`
+  ${crumbs([["Learn","learn"],["Sketch notes",""]])}
+  <div class="wrap"><section class="section"><p class="small muted" style="margin:0">One-page visual summaries. Tap one to open it full size.</p>
+    <div class="skthumbs">${SK.map(n=>`<a class="skthumb" href="#sketch-${n.id}"><span class="frame">${skSVG(n,"t")}</span><b>${n.e} ${esc(n.t)}</b></a>`).join("")}</div>
+  </section></div>`});
+V.sketch=id=>{
+  const i=SK.findIndex(n=>n.id===id);if(i<0)return V.notfound();const n=SK[i],pv=SK[(i+SK.length-1)%SK.length],nx=SK[(i+1)%SK.length];
+  return {title:"✏️ "+n.t,tab:"learn",back:"sketches",html:`
+  ${crumbs([["Sketch notes","sketches"],[n.t,""]])}
+  <div class="wrap"><section class="section">
+    <div class="sk">${skSVG(n)}</div>
+    <div class="btnrow"><a class="fab" href="#${n.links}">Go deeper ›</a></div>
+    <div class="sec-h"><a class="link" href="#sketch-${pv.id}">‹ ${esc(pv.t)}</a><a class="link" href="#sketch-${nx.id}">${esc(nx.t)} ›</a></div>
+  </section></div>`};
+};
+V.flashcards=()=>({title:"🃏 Flashcards",tab:"learn",back:"learn",html:`
+  ${crumbs([["Learn","learn"],["Flashcards",""]])}
+  <div class="wrap"><section class="section"><p class="small muted" style="margin:0">Tap a card to flip it. Mark ✅ when you know it; 😕 cards come back later. Progress is saved.</p>
+    <div class="list">${DECKS.map(d=>{const n=d.make().length,k=Math.min(n,fcKnown(d.id).size);
+      return `<a class="row deckrow" href="#deck-${d.id}"><span class="e">${d.e}</span><span class="t"><b>${esc(d.t)}</b><span>${k?`${k} of ${n} learned`:`${n} cards`}${k===n?" · 🎉 done":""}</span></span><span class="go">›</span></a>`}).join("")}</div>
+  </section></div>`});
+V.deck=id=>{
+  if(!fc||fc.id!==id){if(!fcStart(id))return V.notfound()}
+  return {title:fc.d.e+" "+fc.d.t,tab:"learn",back:"flashcards",html:`
+  ${crumbs([["Flashcards","flashcards"],[fc.d.t,""]])}
+  <div class="wrap"><section class="section" id="fcBox">${fcHTML()}</section></div>`};
+};
+V.comics=()=>({title:"💬 Comics",tab:"learn",back:"learn",html:`
+  ${crumbs([["Learn","learn"],["Comics",""]])}
+  <div class="wrap"><section class="section"><p class="small muted" style="margin:0">Short stories with a travel lesson in each.</p>
+    ${COMICS.map(c=>`<a class="comicthumb" href="#comic-${c.id}">${comicPanel(c.panels[0],0)}<span style="min-width:0"><b>${c.e} ${esc(c.t)}</b><span>${c.panels.length} panels · ${esc(c.cast)}</span></span></a>`).join("")}
+  </section></div>`});
+V.comic=id=>{
+  const i=COMICS.findIndex(c=>c.id===id);if(i<0)return V.notfound();const c=COMICS[i],nx=COMICS[(i+1)%COMICS.length];
+  return {title:c.e+" "+c.t,tab:"learn",back:"comics",html:`
+  ${crumbs([["Comics","comics"],[c.t,""]])}
+  <div class="wrap"><section class="section comic">
+    <p class="small muted" style="margin:0">Starring ${esc(c.cast)}</p>
+    ${c.panels.map((p,k)=>`<div class="panel">${comicPanel(p,k)}</div>`).join("")}
+    <div class="lesson"><b>💡 The lesson</b><span>${esc(c.lesson)}</span><a class="link" href="#${c.go[0]}">${c.go[1]} ›</a></div>
+    <div class="sec-h"><span></span><a class="link" href="#comic-${nx.id}">Next comic: ${esc(nx.t)} ›</a></div>
+  </section></div>`};
+};
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-mmact]");
+  if(a){const v=a.dataset.mmact,root=mmTree();
+    if(v==="all")mmOpen=new Set(mmAllIds(root));else if(v==="none")mmOpen=new Set(["root"]);
+    else if(v==="zin")mmZoom=Math.min(1.8,mmZoom+.2);else if(v==="zout")mmZoom=Math.max(.5,mmZoom-.2);
+    else{mmOpen.add("root");mmOpen.add(v);root.c.find(x=>x.id===v).c.forEach(c=>{if(c.c)mmOpen.add(c.id)})}
+    mmRefresh();if(v==="india"||v==="world"){const g=$(`[data-mm="${v}"]`),box=$("#mmBox");if(g&&box){box.scrollTop=Math.max(0,g.getBBox().y*mmZoom-120)}}return}
+  const n=e.target.closest("[data-mm]");
+  if(n){const id=n.dataset.mm;if(n.dataset.href){location.hash=n.dataset.href;return}
+    if(mmOpen.has(id)&&id!=="root")mmOpen.delete(id);else mmOpen.add(id);mmRefresh(id);return}
+  const f=e.target.closest("[data-fc]");if(f)fcAct(f.dataset.fc);
+});
+document.addEventListener("keydown",e=>{
+  const n=e.target.closest&&e.target.closest("[data-mm]");
+  if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}
+  if($("#fcBox")&&fc&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$("#overlay").hidden){
+    if(e.key===" "&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();fcAct("flip")}
+    else if(e.key==="ArrowLeft")fcAct("again");else if(e.key==="ArrowRight")fcAct("got");}
+});
+
+/* ===================== ROUTER ===================== */
+let lastBack=null;
+function route(){
+  let h=(location.hash||"#home").slice(1);
+  if(h==="surprise"){const pool=Math.random()<.6?STATES.map(s=>"state-"+s[0]):WORLD.flatMap(w=>w.c.map(c=>"country-"+c[0]));
+    location.replace("#"+pool[Math.floor(Math.random()*pool.length)]);toast("🎲 How about this?");return}
+  const[name,...rest]=h.split("-");const arg=rest.join("-");
+  let r;
+  if(name==="state")r=V.state(arg);else if(name==="cont")r=V.cont(arg);else if(name==="country")r=V.country(arg);
+  else if(name==="sketch"&&arg)r=V.sketch(arg);else if(name==="deck"&&arg)r=V.deck(arg);else if(name==="comic"&&arg)r=V.comic(arg);
+  else if(name==="type"&&arg)r=V.type(arg);else if(name==="trip"&&arg)r=V.trip(arg);else if(name==="fest"&&arg)r=V.fest(arg);
+  else if(V[h])r=V[h]();else r=V.notfound();
+  const view=$("#view");view.innerHTML=r.html;view.classList.remove("view");void view.offsetWidth;view.classList.add("view");
+  $("#topTitle").textContent=r.title;document.title=r.title.replace(/^\S+\s/,"")+" · Yatra";
+  lastBack=r.back||null;$("#backBtn").hidden=!r.back;
+  document.querySelectorAll(".nav a").forEach(a=>{const on=a.dataset.tab===r.tab;a.classList.toggle("on",on);a.setAttribute("aria-current",on?"page":"false")});
+  window.scrollTo(0,0);
+  view.querySelectorAll(".chips .chip.on").forEach(c=>{const p=c.parentElement;p.scrollLeft=c.offsetLeft-p.offsetLeft-(p.clientWidth-c.offsetWidth)/2});
+}
+window.addEventListener("hashchange",route);
+let navCount=0;window.addEventListener("hashchange",()=>navCount++);
+$("#backBtn").onclick=()=>{if(navCount>0)history.back();else location.hash=lastBack||"home"};
+
+/* ===================== EVENTS ===================== */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-save],[data-region],[data-region-chip],[data-open-search],[data-style],[data-reset-pack],[data-clear-saved],[data-up],[data-dest],[data-itype],[data-tripstab],[data-festregion],[data-addtrip],[data-share],[data-copy],[data-arrange]");
+  if(!t)return;
+  if(t.hasAttribute("data-share")){shareText(tripText());return}
+  if(t.hasAttribute("data-copy")){copyText(tripText());return}
+  if(t.hasAttribute("data-arrange")){const pd=store.get("perday",2);plan={};saved.forEach((k,i)=>plan[k]=Math.floor(i/pd)+1);compactPlan();route();toast("🔀 Arranged "+pd+" per day");return}
+  if(t.dataset.itype){indiaType=t.dataset.itype;store.set("itype",indiaType);route();return}
+  if(t.dataset.tripstab){tripsTab=t.dataset.tripstab;store.set("tripsTab",tripsTab);route();return}
+  if(t.dataset.festregion){festRegion=t.dataset.festregion;store.set("festRegion",festRegion);route();return}
+  if(t.dataset.addtrip){const it=ITIN.find(x=>x.id===t.dataset.addtrip);let n=0;ensurePlan();const base=maxDay();
+    it.plan.forEach((p,i)=>{const r=refInfo(p[0]);if(r&&!saved.includes(r.key)){saved.push(r.key);plan[r.key]=base+i+1;n++}});
+    store.set("saved",saved);compactPlan();toast(n?`⭐ Added ${n} place${n>1?"s":""} to My Trip`:"Already in My Trip");t.textContent="✅ In My Trip";return}
+  if(t.dataset.dest&&t.dataset.days){bud.days=+t.dataset.days}
+  if(t.dataset.save){const k=t.dataset.save;const i=saved.indexOf(k);
+    ensurePlan();
+    if(i>=0){saved.splice(i,1);toast("Removed from My Trip")}else{saved.push(k);placeNew(k);toast("⭐ Added to My Trip")}
+    store.set("saved",saved);compactPlan();
+    if(t.classList.contains("star")){const on=saved.includes(k);t.classList.toggle("on",on);t.setAttribute("aria-pressed",on)}else route();}
+  else if(t.dataset.up){const k=t.dataset.up,i=saved.indexOf(k);let j=i-1;while(j>=0&&plan[saved[j]]!==plan[k])j--;
+    if(j>=0){[saved[j],saved[i]]=[saved[i],saved[j]];store.set("saved",saved);const y=window.scrollY;route();window.scrollTo(0,y)}}
+  else if(t.dataset.region){region=t.dataset.region;store.set("region",region);location.hash="india"}
+  else if(t.dataset.regionChip){region=t.dataset.regionChip;store.set("region",region);route()}
+  else if(t.hasAttribute("data-open-search"))openSearch();
+  else if(t.dataset.style){bud.style=+t.dataset.style;store.set("bud",bud);
+    document.querySelectorAll("[data-style]").forEach(b=>{const on=+b.dataset.style===bud.style;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});$("#budOut").innerHTML=budgetHTML()}
+  else if(t.hasAttribute("data-reset-pack")){store.set("pack",{});route()}
+  else if(t.hasAttribute("data-clear-saved")){if(t.dataset.confirm){saved=[];plan={};notes={};store.set("saved",saved);savePlan();route()}else{t.dataset.confirm=1;t.textContent="Tap again to clear all"}}
+  else if(t.dataset.dest){bud.dest=t.dataset.dest;store.set("bud",bud)}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="bDest"||t.id==="bDays"||t.id==="bPpl"){bud.dest=$("#bDest").value;bud.days=$("#bDays").value;bud.ppl=$("#bPpl").value;store.set("bud",bud);$("#budOut").innerHTML=budgetHTML()}
+  if(t.dataset.pack!==undefined){const d=store.get("pack",{});d[t.dataset.pack]=t.checked;store.set("pack",d);t.closest(".check").classList.toggle("done",t.checked);
+    const total=PACK.reduce((a,g)=>a+g[2].length,0),n=Object.values(d).filter(Boolean).length;$("#packCount").textContent=n+" of "+total+" packed";$("#packBar").style.width=(n/total*100)+"%";
+    if(n===total)toast("🎉 All packed! Bon voyage")}
+  if(t.id==="perDay"){store.set("perday",+t.value)}
+  if(t.dataset.dayfor){plan[t.dataset.dayfor]=+t.value;compactPlan();const y=window.scrollY;route();window.scrollTo(0,y)}
+  if(t.dataset.note){notes[t.dataset.note]=t.value;savePlan()}
+  if(t.id==="tripStart"){tripStart=t.value;store.set("start",tripStart);document.querySelectorAll(".dayc").forEach((c,i)=>{c.querySelector(".sec-h .muted").textContent=dayDate(i+1)})}
+  if(t.id==="fromSel"){fromCity=t.value;store.set("from",fromCity);
+    if($("#budOut"))$("#budOut").innerHTML=budgetHTML();else{const y=window.scrollY;route();window.scrollTo(0,y)}}
+  if(t.id==="q")doSearch(t.value);
+});
+
+/* ===================== SEARCH ===================== */
+const INDEX=[];
+STATES.forEach(s=>{INDEX.push({g:"🇮🇳 States & UTs",e:s[2],t:s[1],s:s[3]+" · "+s[8],h:"state-"+s[0],k:(s[1]+" "+s[8]+" "+s[9]).toLowerCase()});
+  s[10].forEach(c=>INDEX.push({g:"📍 Indian cities",e:c[1],t:c[0],s:s[1]+" · "+c[3].split("|")[0],h:"state-"+s[0],k:(c[0]+" "+c[2]+" "+c[3]).toLowerCase()}))});
+WORLD.forEach(ct=>{INDEX.push({g:"🌍 Continents",e:ct.e,t:ct.name,s:ct.c.length+" countries",h:"cont-"+ct.id,k:ct.name.toLowerCase()});
+  ct.c.forEach(c=>{INDEX.push({g:"🗺️ Countries",e:c[2],t:c[1],s:ct.name+" · Best "+months(c[3]),h:"country-"+c[0],k:c[1].toLowerCase()});
+    c[6].forEach(x=>INDEX.push({g:"🏙️ World cities",e:x[1],t:x[0],s:c[1]+" · "+x[3].split("|")[0],h:"country-"+c[0],k:(x[0]+" "+x[2]+" "+x[3]).toLowerCase()}))})});
+ITIN.forEach(it=>INDEX.push({g:"🗓️ Ready-made trips",e:it.e,t:it.title,s:itinDays(it)+" days · "+it.sub,h:"trip-"+it.id,k:(it.title+" "+it.sub+" "+it.t+" itinerary").toLowerCase()}));
+FEST.forEach(f=>INDEX.push({g:"🎉 Festivals",e:f[2],t:f[1],s:MONTHS[f[0]-1]+" · "+f[5],h:"fest-"+f[0],k:(f[1]+" "+f[5]+" festival "+MONTHS[f[0]-1]).toLowerCase()}));
+Object.entries(TYPES).forEach(([k,v])=>INDEX.push({g:"🎯 Trip types",e:v[0],t:v[1]+" trips",s:"States and countries",h:"type-"+k,k:k+" "+v[1].toLowerCase()}));
+[["budget","💰","Budget calculator","budget cost money calculator"],["checklist","✅","Packing checklist","packing checklist luggage"],["planner","🪜","10-step trip guide","plan steps guide"],
+ ["saved","⭐","My Trip (share, notes, days)","saved trip favourites my trip share notes"],["festivals","🎉","Festival calendar","festival calendar events"],["trips","🗓️","Ready-made trips","itinerary ready made trips plans"],
+ ["weekends","🏖️","Long weekends 2027","long weekend holidays 2027 leave holiday list"],["permits","🛂","Permits guide","permit ilp inner line pap entry registration"],
+ ["safety","🆘","Safety & helplines","safety emergency helpline police ambulance women scam altitude 112"]
+].forEach(([h,e,t,k])=>INDEX.push({g:"🧳 Tools",e,t,s:"Planner",h,k}));
+[["learn","🎓","Learn","learn study education"],["mindmap","🧠","Mind map","mind map mindmap diagram overview"],["sketches","✏️","Sketch notes","sketch notes doodle cheat sheet visual notes"],
+ ["flashcards","🃏","Flashcards","flashcards flash cards quiz study memory"],["comics","💬","Comics","comic comics story educational"]].forEach(([h,e,t,k])=>INDEX.push({g:"🎓 Learn",e,t,s:"Learn",h,k}));
+SK.forEach(n=>INDEX.push({g:"✏️ Sketch notes",e:n.e,t:n.t,s:n.s,h:"sketch-"+n.id,k:(n.t+" "+n.s+" sketch note").toLowerCase()}));
+DECKS.forEach(d=>INDEX.push({g:"🃏 Flashcards",e:d.e,t:d.t,s:"Flashcard deck",h:"deck-"+d.id,k:(d.t+" flashcards deck quiz").toLowerCase()}));
+COMICS.forEach(c=>INDEX.push({g:"💬 Comics",e:c.e,t:c.t,s:c.lesson,h:"comic-"+c.id,k:(c.t+" "+c.lesson+" comic").toLowerCase()}));
+PERMITS.forEach(p=>INDEX.push({g:"🛂 Permits",e:p.e,t:p.n+" · "+p.k,s:p.who,h:"permits",k:(p.n+" "+p.k+" permit").toLowerCase()}));
+LW.forEach(w=>INDEX.push({g:"🏖️ Long weekends",e:w.e,t:w.t,s:fmtDay(w.s)+" – "+fmtDay(w.x)+" 2027",h:"weekends",k:(w.t+" long weekend "+Object.values(w.h).join(" ")).toLowerCase()}));
+
+function openSearch(){$("#overlay").hidden=false;const q=$("#q");q.value="";doSearch("");setTimeout(()=>q.focus(),30)}
+function closeSearch(){$("#overlay").hidden=true}
+$("#searchBtn").onclick=openSearch;$("#closeSearch").onclick=closeSearch;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#overlay").hidden)closeSearch();
+  if(e.key==="/"&&$("#overlay").hidden&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();openSearch()}});
+function doSearch(q){
+  q=q.trim().toLowerCase();const out=$("#results");
+  if(!q){out.innerHTML=`<div class="grp">🔥 Popular searches</div><div class="tags">${["Goa","Kerala","Ladakh","Jaipur","Varanasi","Dubai","Bali","Paris","Switzerland","Maldives"].map(x=>`<button class="chip" data-q="${x}">${x}</button>`).join("")}</div>`;
+    out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#q").value=b.dataset.q;doSearch(b.dataset.q)});return}
+  const hits=INDEX.filter(x=>x.t.toLowerCase().includes(q)||x.k.includes(q)).sort((a,b)=>(b.t.toLowerCase().startsWith(q))-(a.t.toLowerCase().startsWith(q))).slice(0,40);
+  if(!hits.length){out.innerHTML=`<div class="empty"><div class="e">🔎</div><p>No matches for “${esc(q)}”.<br>Try a state, city, country or sight.</p></div>`;return}
+  const groups={};hits.forEach(x=>(groups[x.g]=groups[x.g]||[]).push(x));
+  out.innerHTML=Object.entries(groups).map(([g,xs])=>`<div class="grp">${g}</div><div class="list">${xs.map(x=>row(x.h,x.e,x.t,x.s)).join("")}</div>`).join("");
+  out.querySelectorAll("a.row").forEach(a=>a.addEventListener("click",closeSearch));
+}
+
+/* ===================== THEME ===================== */
+(function(){const t=store.get("theme",null);if(t)document.documentElement.dataset.theme=t;
+  $("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    const nx=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=nx;store.set("theme",nx);toast(nx==="dark"?"🌙 Dark mode":"☀️ Light mode")}})();
+
+route();
+</script>
+</body></html>
