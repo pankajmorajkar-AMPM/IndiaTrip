@@ -265,6 +265,25 @@ a.tag{text-decoration:none;color:inherit}
 .notef{display:flex;flex-direction:column;gap:4px;padding-top:6px}
 .notef textarea,.shareout{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.92rem;resize:vertical;min-width:0}
 input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
+/* ===== Near Mumbai ===== */
+.gwbanner{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--sky);color:var(--bg);border-radius:18px;padding:14px 16px;text-decoration:none}
+.gwbanner .e{font-size:2rem}.gwbanner b{display:block;font-family:var(--f-display);font-size:1.15rem}.gwbanner span span{font-size:.82rem;opacity:.9}.gwbanner .go{font-size:1.4rem}
+.dayplan{gap:6px}.dayplan h3{font-size:1.05rem}
+.slots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.slots li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:.93rem}
+.slots li:first-child{border-top:0}
+.when2{font-family:var(--f-mono);font-size:.74rem;font-weight:700;color:var(--teal);padding-top:2px;font-variant-numeric:tabular-nums}
+.eat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.eat-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.eat-h b{font-family:var(--f-display);font-size:1.05rem;line-height:1.2}
+.price{font-family:var(--f-mono);font-weight:700;color:var(--vermilion);font-size:.85rem;white-space:nowrap}
+.eat-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.eat-f .extlink{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:.8rem;background:var(--chip);border-color:transparent}
+.vm{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--surface2)}
+.tscroll{overflow-x:auto}
+.gwtable{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+.gwtable th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px 6px 0;white-space:nowrap}
+.gwtable td{padding:7px 8px 7px 0;border-top:1px solid var(--line);white-space:nowrap}
+.gwtable a{color:var(--teal);text-decoration:none;font-weight:700}
 /* ===== Learn ===== */
 .learngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .learncard{display:flex;flex-direction:column;gap:4px;padding:16px 14px;border-radius:18px;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--surface);min-width:0}
@@ -1205,6 +1224,8 @@ V.home=()=>{
         <a class="typebtn" href="#mindmap"><span class="e">🧠</span>Mind map</a><a class="typebtn" href="#sketches"><span class="e">✏️</span>Sketch notes</a>
         <a class="typebtn" href="#flashcards"><span class="e">🃏</span>Flashcards</a><a class="typebtn" href="#comics"><span class="e">💬</span>Comics</a>
       </div></section>
+    <section class="section"><div class="sec-h"><h2>🌊 Weekend from Mumbai</h2><a href="#mumbai">See all ${GW.length}</a></div>
+      <div class="hscroll">${GW.filter(g=>inSeason(g.best,m)).concat(GW.filter(g=>!inSeason(g.best,m))).map(gwCard).join("")}</div></section>
     <section class="section"><div class="sec-h"><h2>🗓️ Ready-made trips</h2><a href="#trips">See all ${ITIN.length}</a></div>
       <div class="hscroll">${ITIN.filter(it=>inSeason(it.best,m)).concat(ITIN.filter(it=>!inSeason(it.best,m))).slice(0,8).map(tripCard).join("")}</div></section>
     <section class="section"><div class="sec-h"><h2>🎉 Festivals in ${MONTHS[m-1]}</h2><a href="#fest-${m}">Calendar</a></div>
@@ -1256,6 +1277,7 @@ V.state=id=>{
       ${s[10].map((c,i)=>cityTicket(c,"in:"+s[0]+":"+i,s[1])).join("")}
     </section>
     ${relatedTrips("state-"+s[0])}
+    ${s[0]==="mh"?`<section class="section"><div class="sec-h"><h2>🌊 Weekend trips from Mumbai</h2><a href="#mumbai">All ${GW.length}</a></div><div class="hscroll">${GW.map(gwCard).join("")}</div></section>`:""}
     <section class="section"><div class="sec-h"><h2>🆘 Safety & helplines</h2></div>${safetyIndia(s)}</section>
     <section class="section"><div class="sec-h"><h2>🔗 Book & explore</h2></div>${linksIndia(s)}</section>
     <section class="section"><a class="fab" href="#budget" data-dest="s:${s[0]}">💰 Estimate the cost of this trip</a></section>
@@ -1353,6 +1375,7 @@ V.planner=()=>{
   const done=store.get("pack",{});const total=PACK.reduce((a,g)=>a+g[2].length,0);const n=Object.values(done).filter(Boolean).length;
   return {title:"🧳 Trip Planner",tab:"planner",html:`
   <div class="wrap">
+    <section class="section"><a class="gwbanner" href="#mumbai"><span class="e">🌊</span><span><b>Weekend from Mumbai</b><span>${GW.length} getaways: Alibaug, Lonavala, Matheran and more, with where to eat</span></span><span class="go">›</span></a></section>
     <section class="section"><div class="grid3">
       <a class="tile accent" href="#trips"><span class="e">🗓️</span><b>Trip Ideas</b><span>${ITIN.length} day-by-day plans</span></a>
       <a class="tile" href="#budget"><span class="e">💰</span><b>Budget</b><span>Cost estimate</span></a>
@@ -1560,6 +1583,269 @@ V.festivals=()=>V.fest(new Date().getMonth()+1);
 
 V.notfound=()=>({title:"🤷 Not found",tab:"home",back:"home",html:`<div class="wrap empty"><div class="e">🧭</div><h2>That page wandered off</h2><p><a class="link" href="#home">Go home</a></p></div>`});
 
+/* ===================== NEAR MUMBAI ===================== */
+/* eat: [name, area, what to order, price ₹–₹₹₹, "veg"|"nonveg"|"both"]   see: [emoji, name, what]   plan: [[day title, [[time, what]]]] */
+const GW=[
+ {id:"alibaug",e:"🏖️",n:"Alibaug",tl:"Beaches, sea forts and Konkan fish thalis",cat:"beach heritage food",km:"95 km by road, or a 1 h ferry",tm:"2–3 h",best:"10-3",days:"2 days",bud:[3000,6000],
+  reach:[["⛴️","Ferry: Gateway of India → Mandwa jetty, 45–60 min, then about 30 min by connecting bus or cab to Alibaug. Gateway ferries usually stop in the monsoon (roughly June–August)."],
+   ["🚗","RoRo car ferry: Bhaucha Dhakka (Ferry Wharf) → Mandwa, about 1 h, takes your car. Book ahead on weekends."],
+   ["🛣️","Road: via Atal Setu and Pen, about 2–3 h depending on traffic. Toll applies on Atal Setu."]],
+  plan:[["Day 1 · Mandwa & Alibaug town",[["8:00 am","Catch an early ferry from Gateway of India to Mandwa. Sit on the upper deck for the harbour views."],
+    ["10:00 am","Coffee and breakfast at Kiki's Cafe & Deli near Mandwa, then a walk on Mandwa beach."],
+    ["12:30 pm","Check in. Lunch: fish thali at Sanman Restaurant in Alibaug town (rawa-fried surmai and solkadi)."],
+    ["4:00 pm","Walk to Kolaba Fort across the sand at low tide (check tide times; take a horse cart if the water is up)."],
+    ["6:30 pm","Sunset on Alibaug beach, then dinner at Shalimar: pomfret thali with prawn masala."]]],
+   ["Day 2 · Beaches & hills",[["7:00 am","Climb the steps to Kanakeshwar temple for views over the coast (about an hour up)."],
+    ["10:00 am","Nagaon beach for water sports, or quiet Kihim beach for a long walk."],
+    ["1:00 pm","Lunch at Patang (Alibaug–Revdanda road): surmai thali with bombil fry."],
+    ["3:30 pm","Karmarkar Sculpture Museum at Sasawane, a garden of life-size stone sculptures."],
+    ["5:30 pm","Sundowner at Boardwalk by Flamboyante near Mandwa jetty, then the evening ferry home."]]]],
+  eat:[["Sanman Restaurant","Alibaug town","Fish thali with surmai or pomfret, prawn curry, solkadi","₹₹","nonveg"],
+   ["Shalimar","Alibaug, near the shared-auto stand","Pomfret thali, surmai tawa fry, tandoori pomfret","₹₹","nonveg"],
+   ["Hotel Guruprasad","Chendhare, Alibaug","Budget pomfret thali, bombil fry","₹","nonveg"],
+   ["Patang Family Restaurant","Alibaug–Revdanda road","Surmai thali, prawns tawa fry","₹₹","nonveg"],
+   ["Boardwalk by Flamboyante","Mandwa jetty road","Butter garlic prawns, sizzlers, sunset mocktails","₹₹₹","both"],
+   ["Kiki's Cafe & Deli","Mandwa","Breakfast, Neapolitan pizza, cappuccino","₹₹₹","both"],
+   ["Suruchi Restaurant","Alibaug town","Misal pav, pav bhaji, Jain options","₹","veg"],
+   ["Suju's Art Cafe","Munavali village","Home-style Konkani breakfast, sabudana khichdi, puri bhaji","₹","veg"]],
+  see:[["🏰","Kolaba Fort","Sea fort you can walk to at low tide."],["🏖️","Nagaon & Kihim beaches","Water sports at Nagaon; Kihim is calm and shaded by casuarinas."],
+   ["🛕","Kanakeshwar temple","Hilltop temple with about 700 steps and sea views."],["🗿","Karmarkar Sculpture Museum","Stone sculptures at the artist's home in Sasawane."],
+   ["⛴️","Mandwa jetty","Sunset spot with cafés, and the ferry back to Mumbai."]],
+  stay:"Villas and homestays around Nagaon and Kihim suit groups. For resorts, look near Mandwa and Varsoli.",
+  tips:["Check tide timings before walking to Kolaba Fort.","Ferries sell out on long weekends; book online early.","Swim only at flagged spots; currents get strong in the monsoon."]},
+
+ {id:"lonavala",e:"⛰️",n:"Lonavala & Khandala",tl:"Ghats, caves, chikki and monsoon waterfalls",cat:"hills heritage monsoon",km:"83 km",tm:"1.5–2 h",best:"6-2",days:"1–2 days",bud:[2500,5000],
+  reach:[["🛣️","Road: Mumbai–Pune Expressway, about 1.5–2 h. Stop at the Khalapur food court."],["🚆","Train: Deccan Queen, Indrayani or Pragati Express to Lonavala, about 2 h from CSMT."]],
+  plan:[["Day 1 · Viewpoints & caves",[["8:00 am","Leave early to beat Expressway traffic. Breakfast stop: vada pav at Golden Vada Pav, Lonavala."],
+    ["10:00 am","Karla caves: 2,000-year-old Buddhist chaitya hall. About 350 steps up."],
+    ["12:00 pm","Bhaja caves just across the valley, quieter and older."],
+    ["1:30 pm","Lunch at Kinara Village Dhaba on the old Mumbai–Pune highway, in a village-style courtyard."],
+    ["4:00 pm","Tiger's Point and Lion's Point for valley views and sunset. In the monsoon, clouds roll right over you."],
+    ["7:30 pm","Dinner at Rama Krishna on the old highway, a Lonavala favourite for decades."]]],
+   ["Day 2 · Fort or lake",[["7:00 am","Trek to Lohagad Fort (easy, about 1 h up from Lohagadwadi), or drive to Pawna Lake."],
+    ["11:30 am","Rajmachi Point and Duke's Nose viewpoints in Khandala."],
+    ["1:00 pm","Lunch: Maharashtrian thali at Annapurna."],
+    ["3:00 pm","Shop for chikki at Maganlal and fudge at Cooper's before heading home."]]]],
+  eat:[["Rama Krishna","Old Mumbai–Pune highway","Paneer dishes, Punjabi thali, snacks","₹₹","veg"],
+   ["Kinara Village Dhaba","Kunegaon, old highway","Dal makhani, tandoori, the village-themed setting","₹₹","both"],
+   ["Golden Vada Pav","Lonavala","Vada pav with green chutney and thecha","₹","veg"],
+   ["Annapurna Restaurant","Lonavala","Simple vegetarian thali","₹","veg"],
+   ["Shree Udipi Fast Food","Lonavala","Dosa, idli, filter coffee","₹","veg"],
+   ["Maganlal Chikki","Lonavala market","Peanut, sesame and dry-fruit chikki to take home","₹","veg"],
+   ["Cooper's Fudge","Lonavala market","Chocolate and walnut fudge","₹","veg"]],
+  see:[["🛕","Karla & Bhaja caves","Ancient Buddhist rock-cut caves facing each other."],["🏰","Lohagad Fort","Easy trek with wide views; great in the monsoon."],
+   ["🌄","Tiger's & Lion's Point","Cliff-edge viewpoints for sunrise and sunset."],["🏕️","Pawna Lake","Lakeside camping with bonfire and barbecue."],
+   ["💦","Kune & Bhushi Dam","Monsoon waterfalls; Bhushi Dam gets very crowded."]],
+  stay:"Resorts along the old highway, or lakeside tents at Pawna for one night.",
+  tips:["Avoid Friday evening and Sunday evening on the Expressway.","Never enter fast-flowing water at waterfalls or Bhushi Dam in the monsoon.","Many viewpoints are fogged out in heavy rain; go early."]},
+
+ {id:"matheran",e:"🚂",n:"Matheran",tl:"Car-free hill station with a toy train",cat:"hills family heritage",km:"83 km to Neral",tm:"2–3 h",best:"10-5",days:"2 days",bud:[2500,5000],
+  reach:[["🚆","Local train from CSMT or Dadar to Neral, about 1.5–2 h."],["🚂","Toy train Neral → Matheran, about 2 h 40 min. It pauses in the monsoon (about June–October); the short Aman Lodge–Matheran shuttle keeps running."],
+   ["🚕","Shared taxi from Neral to Dasturi Naka, about 30 min. No cars beyond this point; pay the small entry tax and walk, ride a horse or take a hand-pulled rickshaw."]],
+  plan:[["Day 1 · Into the hills",[["8:50 am","Board the toy train at Neral (book ahead), or take a shared taxi to Dasturi Naka."],
+    ["12:00 pm","Check in near the market. Lunch at Shabbir Bhai on Merry Road."],
+    ["2:30 pm","Walk the red-mud trails to Charlotte Lake and Echo Point."],
+    ["5:30 pm","Sunset at Porcupine Point (also called Sunset Point)."],
+    ["8:00 pm","Dinner at Garden View on MG Road, then stroll the market for chikki and fudge."]]],
+   ["Day 2 · Sunrise and points",[["6:00 am","Sunrise at Panorama Point, the best view in Matheran."],
+    ["9:00 am","Breakfast, then Louisa Point and Alexander Point."],
+    ["12:30 pm","Lunch at Rasna (Indian and Chinese)."],
+    ["2:45 pm","Toy train down to Neral, or walk to Dasturi for a taxi."]]]],
+  eat:[["Shabbir Bhai","Merry Road","Biryani, kebabs and Mughlai curries","₹","nonveg"],["Garden View","MG Road","North Indian meals and snacks","₹","both"],
+   ["Rasna","Market area","Indian and Indo-Chinese","₹","both"],["Market chikki & fudge shops","MG Road","Chikki, fudge, kokum sharbat","₹","veg"]],
+  see:[["🌅","Panorama Point","Sweeping sunrise view of the valleys."],["🏞️","Charlotte Lake","Shaded lake and walking trails."],["🗣️","Echo Point","Shout across the valley."],
+   ["🌇","Porcupine Point","Matheran's classic sunset spot."],["🚂","Toy train","Narrow-gauge heritage railway from Neral, running since 1907."]],
+  stay:"Heritage bungalows and hotels around the market and MG Road.",
+  tips:["Carry light bags; you'll walk or pay porters from Dasturi.","Monkeys snatch food; keep snacks zipped.","Weekends are busy; arrive early for the toy train."]},
+
+ {id:"karjat",e:"🌿",n:"Karjat",tl:"Farm stays, river rafting and treks",cat:"adventure monsoon family",km:"65 km",tm:"2 h",best:"7-12",days:"1–2 days",bud:[2000,4500],
+  reach:[["🚆","Local train from CSMT or Dadar to Karjat, about 2 h."],["🛣️","Road: Mumbai–Pune Expressway, exit at Khopoli and follow signs, about 2 h."]],
+  plan:[["Day 1 · River and falls",[["8:00 am","Train to Karjat. Grab the famous batata vada at Diwadkar near the station."],
+    ["10:00 am","White-water rafting on the Ulhas river (July–September, weather allowing) or a dip at Bhivpuri waterfall."],
+    ["1:30 pm","Lunch at your farm stay or resort: Maharashtrian thali, bhakri and pithla."],
+    ["4:00 pm","Walk to the Kondhane Buddhist caves."],
+    ["8:00 pm","Bonfire and barbecue at the farm stay."]]],
+   ["Day 2 · Fort trek",[["6:30 am","Trek Kothaligad (Peth fort), about 3 h up, with a rock-cut staircase inside the pinnacle."],
+    ["12:30 pm","Lunch at the base village, then rest."],
+    ["4:00 pm","Train or drive back to Mumbai."]]]],
+  eat:[["Diwadkar Vada Pav","Near Karjat station","Batata vada, a stop for decades","₹","veg"],["Station-area stalls","Karjat","Misal pav, usal pav, varan bhat","₹","veg"],["Farm stays & resorts","Around Karjat","Home-style Maharashtrian meals, often included","₹₹","both"]],
+  see:[["🚣","Ulhas river rafting","Monsoon rafting on dam-release days."],["🛕","Kondhane caves","Quiet Buddhist caves in the forest."],["🏰","Kothaligad (Peth)","Fort trek with a carved staircase."],["💦","Bhivpuri waterfall","Easy monsoon waterfall near the road."]],
+  stay:"Farm stays and resorts around Karjat; many include meals.",
+  tips:["Summer (March–June) is very hot.","Rafting depends on dam releases; confirm the day before.","Carry dry bags and spare clothes in the monsoon."]},
+
+ {id:"igatpuri",e:"🌧️",n:"Igatpuri",tl:"Valleys, waterfalls and calm",cat:"hills monsoon adventure",km:"125 km",tm:"2.5–3 h",best:"6-2",days:"2 days",bud:[2500,5000],
+  reach:[["🚆","Train to Igatpuri, about 2.5–3 h from CSMT (many Nashik-bound expresses stop here)."],["🛣️","Road: Mumbai–Nashik highway through Kasara Ghat, about 2.5–3 h."]],
+  plan:[["Day 1 · Valleys",[["8:00 am","Drive up Kasara Ghat; stop at the viewpoints if the sky is clear."],
+    ["11:00 am","Camel Valley and the Bhatsa river valley. In the monsoon, waterfalls pour off every cliff."],
+    ["1:30 pm","Lunch at your resort, such as Manas Resort's restaurants."],
+    ["3:30 pm","Ashoka waterfall at Vihigaon (monsoon) or Vaitarna dam."],
+    ["7:00 pm","Quiet evening; Igatpuri is for slowing down."]]],
+   ["Day 2 · Fort and lake",[["6:30 am","Trek to Tringalwadi Fort, about 1.5 h, past Tringalwadi Lake."],
+    ["11:00 am","Bhavli Dam for a swim-free picnic by the water."],
+    ["1:30 pm","Lunch at a highway dhaba near Ghoti: misal and thali."],
+    ["3:00 pm","Head back to Mumbai."]]]],
+  eat:[["Manas Resort","Igatpuri","Multi-cuisine restaurants; Maharashtrian and North Indian","₹₹","both"],["Highway dhabas","Mumbai–Nashik highway near Ghoti","Misal pav, thalis, chai","₹","both"]],
+  see:[["🏞️","Camel Valley","Deep valley with monsoon waterfalls."],["🏰","Tringalwadi Fort","Short trek with a lake at the base."],["💦","Bhavli Dam","Lakeside picnic spot."],
+   ["🧘","Dhamma Giri","One of the world's largest Vipassana centres. Courses are booked in advance; respect the silence."]],
+  stay:"Resorts on the highway near Igatpuri town, or villas with valley views.",
+  tips:["October is hot and humid here; monsoon and winter are best.","Ghats are foggy in rain; drive slowly with headlights on.","Don't swim in dam waters."]},
+
+ {id:"mahabaleshwar",e:"🍓",n:"Mahabaleshwar & Panchgani",tl:"Strawberries, viewpoints and a hill fort",cat:"hills family food",km:"260 km",tm:"5–6 h",best:"10-5",days:"2–3 days",bud:[3000,6000],
+  reach:[["🛣️","Road: Mumbai–Pune Expressway, then via Wai and Panchgani, about 5–6 h."],["🚌","MSRTC and private buses run from Mumbai. Nearest railway station is Satara or Pune."]],
+  plan:[["Day 1 · Panchgani",[["7:00 am","Leave early; breakfast stop on the Expressway."],
+    ["12:30 pm","Mapro Garden at Gureghar: strawberry cream, sandwiches and a jam shop."],
+    ["2:30 pm","Table Land in Panchgani, a huge flat plateau. Pony rides and sunset views."],
+    ["5:30 pm","Parsi Point over the Krishna valley."],
+    ["8:00 pm","Dinner at Grapevine in Mahabaleshwar: Parsi-style seafood and lamb."]]],
+   ["Day 2 · Mahabaleshwar points",[["6:30 am","Sunrise at Wilson Point."],
+    ["9:00 am","Arthur's Seat, Elephant's Head and Kate's Point."],
+    ["1:00 pm","Corn pattice and strawberry cream at Bagicha Corner."],
+    ["3:00 pm","Old Mahabaleshwar's Panchganga temple, where five rivers are said to begin."],
+    ["5:00 pm","Boating on Venna Lake, then the market for chikki, fudge, jams and leather chappals."]]],
+   ["Day 3 · Pratapgad",[["8:00 am","Pratapgad Fort, Shivaji Maharaj's fort, about 45 min away."],
+    ["12:00 pm","Lunch, then the drive home."]]]],
+  eat:[["Mapro Garden","Gureghar, between Panchgani and Mahabaleshwar","Strawberry with cream, sandwiches, pizza","₹₹","veg"],
+   ["Bagicha Corner","Mahabaleshwar","Corn pattice, strawberry cream","₹","veg"],
+   ["Grapevine","Masjid Road, Mahabaleshwar","Parsi-style seafood, lamb shanks, wine bar","₹₹₹","nonveg"],
+   ["Little Italy","Satara Road, Mahabaleshwar","Wood-fired pizza, pasta","₹₹","veg"],
+   ["The Sizzler Place","Opposite the ST stand","Sizzlers, roast chicken","₹₹","both"]],
+  see:[["🌄","Arthur's Seat","The 'queen of points' over two valleys."],["🏞️","Table Land, Panchgani","One of Asia's largest volcanic plateaus."],["🚣","Venna Lake","Boating and pony rides."],
+   ["🏰","Pratapgad Fort","Historic Maratha hill fort."],["🍓","Strawberry farms","Pick your own, December–March."]],
+  stay:"Hotels near the market for walking access; resorts on the Panchgani road for views.",
+  tips:["Strawberry season is December to March.","Heavy monsoon rain (June–September) closes many points.","Weekend traffic near Mapro Garden is heavy; go early."]},
+
+ {id:"kashid-murud",e:"🏰",n:"Kashid & Murud-Janjira",tl:"White sand and an island sea fort",cat:"beach heritage food",km:"125–150 km",tm:"3.5–4.5 h",best:"10-3",days:"2 days",bud:[2500,5000],
+  reach:[["🛣️","Road via Alibaug and Revdanda, about 3.5–4.5 h."],["⛴️","Or ferry to Mandwa, then about 1.5 h by road."]],
+  plan:[["Day 1 · Kashid",[["7:00 am","Leave early, or take the morning ferry to Mandwa."],
+    ["11:00 am","Korlai Fort and its lighthouse on the way, with a Portuguese-influenced village below."],
+    ["1:30 pm","Lunch at Neel Garden near Kashid: Malvani fish curry (food is cooked to order, so expect a wait)."],
+    ["3:30 pm","Kashid beach: white sand, clear water, beach sports."],
+    ["7:30 pm","Seafood dinner at a beach shack or Hotel Vinayak."]]],
+   ["Day 2 · Janjira",[["8:00 am","Boat from Rajpuri jetty to Murud-Janjira, the sea fort never captured. About ₹100 per person."],
+    ["11:30 am","Murud beach, and a view of the Nawab's palace from outside."],
+    ["1:00 pm","Seafood thali at Patil Khanaval in Murud."],
+    ["3:00 pm","Phansad Wildlife Sanctuary drive, or head home."]]]],
+  eat:[["Patil Khanaval","Next to Murud beach","Konkan seafood thali with bhakri, solkadi","₹₹","nonveg"],
+   ["New Sea Rock","Cliff above Rajpuri jetty","Konkani curries with sea views","₹₹","nonveg"],
+   ["Neel Garden","Near Kashid beach","Malvani curries, catch of the day","₹₹","nonveg"],
+   ["Hotel Vinayak","Near Kashid beach","Konkani thalis, vegetarian options","₹","both"]],
+  see:[["🏰","Murud-Janjira","Island fort reached by sailboat from Rajpuri."],["🏖️","Kashid beach","White sand and clear water."],["🗼","Korlai Fort & lighthouse","Portuguese-era fort on a headland."],["🌳","Phansad Sanctuary","Forest drives and birding."]],
+  stay:"Beach resorts and cottages at Kashid; homestays in Murud.",
+  tips:["Janjira boats depend on sea conditions and stop in the monsoon.","Boats run in the daytime only, roughly 7 am to 5 pm with a lunch break.","Swim only in calm, flagged areas."]},
+
+ {id:"nashik",e:"🍇",n:"Nashik",tl:"Vineyards, temples and misal",cat:"food heritage pilgrimage",km:"170 km",tm:"3.5–4 h",best:"11-3",days:"2 days",bud:[2500,5500],
+  reach:[["🚆","Train: Panchavati Express or other Nashik expresses to Nashik Road, about 3–3.5 h."],["🛣️","Road: Mumbai–Nashik highway via Kasara Ghat, about 3.5–4 h."]],
+  plan:[["Day 1 · Vineyards",[["8:00 am","Drive or take the train to Nashik."],
+    ["12:00 pm","Breakfast-lunch: spicy misal at Sadhana Chulivarchi Misal on Gangapur Road."],
+    ["2:00 pm","Sula Vineyards in Govardhan village: cellar tour and tasting (no weekly off; tours roughly 11:30 am–7 pm)."],
+    ["5:00 pm","York Winery nearby: tasting on the terrace above Gangapur Dam backwaters, about an hour before sunset."],
+    ["8:00 pm","Dinner at Soleil or Little Italy at Sula."]]],
+   ["Day 2 · Temples",[["7:00 am","Trimbakeshwar Jyotirlinga, about 45 min away. Go early to avoid long queues."],
+    ["11:00 am","Panchavati: Ramkund ghats and Kalaram temple."],
+    ["1:00 pm","Jalebi and sweets at Budha Halwai in the old city."],
+    ["3:00 pm","Pandavleni caves, 2,000-year-old Buddhist caves on a hill."],
+    ["5:00 pm","Head back to Mumbai."]]]],
+  eat:[["Sadhana Chulivarchi Misal","Gangapur Road","Wood-fire cooked misal pav","₹","veg"],["Budha Halwai","Old Nashik","Jalebi, pedha","₹","veg"],
+   ["Soleil & Little Italy","Sula Vineyards","Vineyard views, Italian food","₹₹₹","both"],["Cellar Door","York Winery","Food with wine flights","₹₹₹","both"],["Culture Kitchen","Soma Vine Village","Multi-cuisine; grape stomping Jan–Mar","₹₹₹","both"]],
+  see:[["🍷","Sula, York & Soma","Tours, tastings and sunset terraces. Two vineyards a day is plenty."],["🛕","Trimbakeshwar","One of the 12 Jyotirlingas."],["🛕","Panchavati & Ramkund","Ghats linked to the Ramayana."],["🛕","Pandavleni caves","Buddhist caves with city views."]],
+  stay:"Vineyard stays at Sula or Soma, or hotels on Gangapur Road.",
+  tips:["Visit vineyards on weekdays: cheaper and calmer.","SulaFest is usually late January or early February.","Use a driver if you're tasting wine, and check the legal drinking age for your group."]},
+
+ {id:"bhandardara",e:"🏞️",n:"Bhandardara",tl:"Lake, waterfalls, Kalsubai and fireflies",cat:"hills adventure monsoon",km:"165 km",tm:"4 h",best:"6-3",days:"2 days",bud:[2000,4000],
+  reach:[["🛣️","Road: Mumbai–Nashik highway to Ghoti, then towards Bhandardara, about 4 h."],["🚆","Train to Igatpuri or Kasara, then a cab, about 1–1.5 h."]],
+  plan:[["Day 1 · Lake and falls",[["7:00 am","Leave early; breakfast at a highway dhaba."],
+    ["11:30 am","Randha Falls, especially powerful in the monsoon."],
+    ["1:30 pm","Lunch at MTDC's Lakeview restaurant: jowar bhakri and pithla."],
+    ["3:00 pm","Bhandardara (Wilson) Dam and Umbrella Falls (flows when the dam overflows, usually monsoon)."],
+    ["5:00 pm","Boating on Arthur Lake (about 10 am–5 pm), then sunset by the water."],
+    ["8:00 pm","Lakeside camp with barbecue under the stars."]]],
+   ["Day 2 · Summit or temple",[["5:00 am","Trek Kalsubai, Maharashtra's highest peak, from Bari village (about 4 h up, steep ladders)."],
+    ["11:00 am","Or take it easy: Amruteshwar temple at Ratanwadi, an old carved stone temple."],
+    ["2:00 pm","Lunch, then drive back."]]]],
+  eat:[["MTDC Lakeview Restaurant","Bhandardara","Jowar bhakri, pithla, simple thalis","₹","both"],["Anandvan Resort","Bhandardara","Resort meals with lake views","₹₹₹","both"],["Lakeside camps","Arthur Lake","Barbecue dinners with tent stays","₹₹","both"]],
+  see:[["💦","Randha Falls","Big monsoon waterfall."],["🏔️","Kalsubai Peak","Maharashtra's highest point, 1,646 m."],["🛕","Amruteshwar temple","Old carved temple at Ratanwadi."],["✨","Fireflies","Late May to early June, forests glow at night around Bhandardara and Purushwadi."]],
+  stay:"MTDC resort, Anandvan, or lakeside camps.",
+  tips:["Kalsubai is steep and slippery in the rain; go with a group.","Sandhan Valley closes in the monsoon.","Mobile signal is weak; download offline maps."]},
+
+ {id:"dahanu-bordi",e:"🥭",n:"Dahanu & Bordi",tl:"Quiet beaches, chikoo orchards and Parsi food",cat:"beach food family",km:"140–177 km",tm:"2.5–4 h",best:"11-2",days:"2 days",bud:[2000,4000],
+  reach:[["🚆","Train from Mumbai Central or Dadar to Dahanu Road, about 2–2.5 h; Gholvad station for Bordi."],["🛣️","Road: NH48 to Charoti Naka, then the coast road via Gholvad, about 3.5–4 h."]],
+  plan:[["Day 1 · Bordi",[["7:00 am","Train to Dahanu Road or Gholvad."],
+    ["11:00 am","Walk the long, empty Bordi beach."],
+    ["1:30 pm","Parsi lunch at Goolkhush: patra-ni-machhi and lagan-nu-bhonu (order about 3 hours ahead)."],
+    ["4:00 pm","Chikoo orchard walk at Gholvad, the 'chikoo bowl'."],
+    ["8:00 pm","Seafood dinner at Hill Zill (open till late)."]]],
+   ["Day 2 · Dahanu",[["8:00 am","Dahanu beach and the old Dahanu fort."],
+    ["11:00 am","Kalpataru Botanical Gardens at Umergaon, or Udvada's heritage Parsi village, about 45 min north."],
+    ["1:30 pm","Lunch at Crazy Crab (seafood and tandoor) or vegetarian Gujarati at Chikooland."],
+    ["4:00 pm","Train back to Mumbai."]]]],
+  eat:[["Goolkhush Hotel","Bordi","Parsi dishes; order about 3 h ahead","₹₹","nonveg"],["Hill Zill","Bordi","Seafood and Parsi food, open till late","₹₹","nonveg"],
+   ["Crazy Crab","Orchard The Resort","Seafood and tandoori","₹₹","nonveg"],["Chikooland","Anand Resort","Vegetarian Gujarati","₹₹","veg"]],
+  see:[["🏖️","Bordi beach","Long, quiet beach for walks and sunsets."],["🥭","Gholvad orchards","Chikoo farms; a chikoo festival is held early in some years."],["🏛️","Udvada","Heritage Parsi village with a revered fire temple (entry for Parsis only)."],["🌳","Kalpataru Botanical Garden","Gardens at Umergaon."]],
+  stay:"Beach resorts at Bordi; orchard homestays around Gholvad.",
+  tips:["Avoid October and summer heat.","Parsi kitchens need advance orders; call ahead.","Beaches are shallow; watch the tide."]}
+];
+const GW_CATS={beach:"🏖️ Beach",hills:"⛰️ Hills",heritage:"🏰 Forts & heritage",food:"🍽️ Food & wine",monsoon:"🌧️ Monsoon",adventure:"🧗 Adventure",family:"👨‍👩‍👧 Family",pilgrimage:"🛕 Temples"};
+let gwCat=store.get("gwCat","all");
+const vegMark={veg:'<span class="vm v" title="Vegetarian">🟢 Veg</span>',nonveg:'<span class="vm n" title="Non-vegetarian">🔴 Non-veg</span>',both:'<span class="vm b" title="Veg and non-veg">🟢🔴 Both</span>'};
+function gwCard(g){const m=new Date().getMonth()+1,ok=inSeason(g.best,m);
+  return `<a class="tripcard" href="#getaway-${g.id}"><span class="e">${g.e}</span><span class="daybadge">${esc(g.tm)}</span><b>${esc(g.n)}</b><span>${esc(g.tl)}</span><span class="small">${ok?"☀️ Good now":"Best "+months(g.best)}</span></a>`}
+function gwText(g){let t=`${g.e} ${g.n} weekend plan (Yatra)\n${g.tl}\nFrom Mumbai: ${g.km}, about ${g.tm}\n`;
+  g.plan.forEach(d=>{t+=`\n${d[0]}\n`;d[1].forEach(s=>t+=`• ${s[0]}: ${s[1]}\n`)});
+  t+=`\nWhere to eat:\n`+g.eat.map(e=>`• ${e[0]} (${e[1]}): ${e[2]}`).join("\n");
+  return t+"\n\nEmergency: 112 · Tourist helpline: 1363";}
+V.mumbai=()=>{
+  const m=new Date().getMonth()+1;
+  const list=GW.filter(g=>gwCat==="all"||(gwCat==="now"?inSeason(g.best,m):g.cat.split(" ").includes(gwCat)));
+  return {title:"🌊 Weekend from Mumbai",tab:"planner",back:"planner",html:`
+  ${crumbs([["Planner","planner"],["Near Mumbai",""]])}
+  <div class="wrap"><section class="section">
+    <p style="margin:0">${GW.length} getaways within about 6 hours of Mumbai, each with an hour-by-hour plan, where to eat and what to do.</p>
+    <div class="chips" aria-label="Filter"><button class="chip ${gwCat==="all"?"on":""}" data-gwcat="all">🧭 All</button><button class="chip ${gwCat==="now"?"on":""}" data-gwcat="now">☀️ Good in ${MONTHS[m-1]}</button>
+      ${Object.entries(GW_CATS).filter(([k])=>GW.some(g=>g.cat.includes(k))).map(([k,v])=>`<button class="chip ${gwCat===k?"on":""}" data-gwcat="${k}">${v}</button>`).join("")}</div>
+    <div class="list">${list.map(g=>`<a class="row" href="#getaway-${g.id}"><span class="e">${g.e}</span><span class="t"><b>${esc(g.n)}</b><span>${esc(g.tm)} · ${esc(g.days)} · ${inSeason(g.best,m)?"☀️ good now":"best "+months(g.best)}</span></span><span class="go">›</span></a>`).join("")}</div>
+    ${list.length?"":`<div class="empty"><div class="e">🔎</div><p>Nothing matches this filter. Try another.</p></div>`}
+    <div class="card gwtable-wrap"><h3 style="font-size:1.05rem">⏱️ At a glance</h3><div class="tscroll"><table class="gwtable"><thead><tr><th>Getaway</th><th>Time</th><th>Best</th><th>₹/person/day</th></tr></thead><tbody>
+      ${GW.map(g=>`<tr><td><a href="#getaway-${g.id}">${g.e} ${esc(g.n)}</a></td><td>${esc(g.tm)}</td><td>${months(g.best)}</td><td>${inr(g.bud[0])}–${inr(g.bud[1]).slice(1)}</td></tr>`).join("")}</tbody></table></div></div>
+    <p class="note">Restaurants and timings change. Tap 🗺️ on any place to check it on Google Maps before you go. Last checked December 2026.</p>
+  </section></div>`};
+};
+V.getaway=id=>{
+  const g=GW.find(x=>x.id===id);if(!g)return V.notfound();const m=new Date().getMonth()+1,nd=g.plan.length;
+  return {title:g.e+" "+g.n,tab:"planner",back:"mumbai",html:`
+  ${crumbs([["Near Mumbai","mumbai"],[g.n,""]])}
+  <div class="wrap">
+    <section class="section"><p style="margin:0;font-weight:500">${esc(g.tl)}</p>
+      <div class="facts">
+        <div class="fact"><small>📏 From Mumbai</small><div>${esc(g.km)}</div></div>
+        <div class="fact"><small>⏱️ Travel time</small><div>${esc(g.tm)}</div></div>
+        <div class="fact"><small>📅 Best time</small><div>${months(g.best)}${inSeason(g.best,m)?" ☀️":""}</div></div>
+        <div class="fact"><small>🗓️ Ideal stay</small><div>${esc(g.days)}</div></div>
+        <div class="fact wide"><small>💰 Rough budget</small><div>${inr(g.bud[0])}–${inr(g.bud[1]).slice(1)} per person per day (stay, food, local travel)</div></div>
+      </div>
+      <div class="tags">${g.cat.split(" ").map(c=>`<span class="tag">${GW_CATS[c]}</span>`).join("")}</div>
+      <div class="btnrow"><button class="fab" data-gwshare="${g.id}">📤 Share this plan</button><a class="ghost" href="#budget" data-dest="s:mh" data-days="${nd}">💰 Estimate cost</a></div>
+    </section>
+    <section class="section"><div class="sec-h"><h2>🚆 Getting there</h2></div>
+      <div class="card reach">${g.reach.map(r=>`<div class="line"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>🗓️ Hour-by-hour plan</h2></div>
+      ${g.plan.map(d=>`<div class="card dayplan"><h3>${esc(d[0])}</h3><ol class="slots">${d[1].map(s=>`<li><span class="when2">${esc(s[0])}</span><span>${esc(s[1])}</span></li>`).join("")}</ol></div>`).join("")}</section>
+    <section class="section"><div class="sec-h"><h2>🍽️ Where to eat</h2><span class="muted small">${g.eat.length} picks</span></div>
+      ${g.eat.map(e=>`<article class="eat"><div class="eat-h"><b>${esc(e[0])}</b><span class="price">${e[3]}</span></div>
+        <div class="small muted">📍 ${esc(e[1])}</div><div class="small">😋 ${esc(e[2])}</div>
+        <div class="eat-f">${vegMark[e[4]]}${ext(mapsQ(e[0]+", "+g.n+", Maharashtra"),"🗺️ Map")}</div></article>`).join("")}</section>
+    <section class="section"><div class="sec-h"><h2>📍 Places to spend time</h2></div>
+      <div class="list">${g.see.map(s=>`<a class="row" href="${esc(mapsQ(s[1]+", "+g.n.split(" &")[0]+", Maharashtra"))}" target="_blank" rel="noopener"><span class="e">${s[0]}</span><span class="t"><b>${esc(s[1])}</b><span style="white-space:normal">${esc(s[2])}</span></span><span class="go">↗</span></a>`).join("")}</div></section>
+    <section class="section"><div class="sec-h"><h2>🏨 Where to stay</h2></div><div class="card"><p style="margin:0">${esc(g.stay)}</p></div></section>
+    <section class="section"><div class="sec-h"><h2>💡 Good to know</h2></div><div class="card" style="gap:6px">${g.tips.map(t=>`<div>• ${esc(t)}</div>`).join("")}</div>
+      <p class="note">Places, prices and timings change. Check on Google Maps or call ahead. Emergency: 112 · Tourist helpline: 1363.</p></section>
+    <section class="section"><div class="sec-h"><h2>🌊 More weekends</h2><a href="#mumbai">All</a></div><div class="hscroll">${GW.filter(x=>x.id!==g.id).map(gwCard).join("")}</div></section>
+  </div>`};
+};
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-gwcat]");if(c){gwCat=c.dataset.gwcat;store.set("gwCat",gwCat);route();return}
+  const s=e.target.closest("[data-gwshare]");if(s){const g=GW.find(x=>x.id===s.dataset.gwshare);if(g)shareText(gwText(g))}
+});
+
 /* ===================== LEARN ===================== */
 function hashStr(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function rng(seed){let a=seed;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1575,6 +1861,7 @@ function mmTree(){
    {id:"types",l:"Trip types",e:"🎯",k:"marigold",c:Object.entries(TYPES).map(([k,v])=>({id:"t-"+k,l:v[1],e:v[0],h:"type-"+k}))},
    {id:"steps",l:"Planning steps",e:"🪜",k:"plum",c:[["🎯","1 · Pick place & season","india"],["💰","2 · Set a budget","budget"],["📅","3 · Choose dates","weekends"],
      ["🛂","4 · Papers & permits","permits"],["🚆","5 · Book early","trips"],["🎒","6 · Pack smart","checklist"],["🆘","7 · Save helplines","safety"]].map((x,i)=>({id:"st-"+i,e:x[0],l:x[1],h:x[2]}))},
+   {id:"mumbai",l:"Near Mumbai",e:"🌊",k:"sky",c:GW.map(g=>({id:"gw-"+g.id,l:g.n,e:g.e,h:"getaway-"+g.id}))},
    {id:"tools",l:"Tools",e:"🧳",k:"vermilion",c:[["💰","Budget calculator","budget"],["🗓️","Ready-made trips","trips"],["🎉","Festivals","festivals"],
      ["🏖️","Long weekends","weekends"],["✅","Packing list","checklist"],["⭐","My Trip","saved"]].map((x,i)=>({id:"tl-"+i,e:x[0],l:x[1],h:x[2]}))}
   ]};
@@ -1719,6 +2006,7 @@ const DECKS=[
  {id:"festivals",e:"🎉",t:"Festivals",make:()=>FEST.map(f=>[f[2]+" "+f[1],"Where and when?",f[5],f[3]])},
  {id:"emergency",e:"🆘",t:"Emergency numbers",make:()=>HELPLINES.map(h=>["📞 "+h[1],"What is this India helpline for?",h[2],""])
    .concat(WORLD.flatMap(ct=>ct.c.filter(c=>EMG[c[0]]).map(c=>[c[2]+" "+c[1],"Local emergency numbers?",EMG[c[0]][0],EMG[c[0]][1]])))},
+ {id:"mumbai-eats",e:"🍽️",t:"Weekend eats near Mumbai",make:()=>GW.flatMap(g=>g.eat.map(e=>[e[0],"Which getaway is this in?",g.e+" "+g.n,e[2]]))},
  {id:"permits",e:"🛂",t:"Permits",make:()=>PERMITS.map(p=>[p.e+" "+p.n,"What permit or rule applies?",p.k,p.who])}
 ];
 let fc=null;
@@ -1946,7 +2234,7 @@ function route(){
   const[name,...rest]=h.split("-");const arg=rest.join("-");
   let r;
   if(name==="state")r=V.state(arg);else if(name==="cont")r=V.cont(arg);else if(name==="country")r=V.country(arg);
-  else if(name==="sketch"&&arg)r=V.sketch(arg);else if(name==="deck"&&arg)r=V.deck(arg);else if(name==="comic"&&arg)r=V.comic(arg);
+  else if(name==="getaway"&&arg)r=V.getaway(arg);else if(name==="sketch"&&arg)r=V.sketch(arg);else if(name==="deck"&&arg)r=V.deck(arg);else if(name==="comic"&&arg)r=V.comic(arg);
   else if(name==="type"&&arg)r=V.type(arg);else if(name==="trip"&&arg)r=V.trip(arg);else if(name==="fest"&&arg)r=V.fest(arg);
   else if(V[h])r=V[h]();else r=V.notfound();
   const view=$("#view");view.innerHTML=r.html;view.classList.remove("view");void view.offsetWidth;view.classList.add("view");
@@ -2022,6 +2310,9 @@ Object.entries(TYPES).forEach(([k,v])=>INDEX.push({g:"🎯 Trip types",e:v[0],t:
 ].forEach(([h,e,t,k])=>INDEX.push({g:"🧳 Tools",e,t,s:"Planner",h,k}));
 [["learn","🎓","Learn","learn study education"],["mindmap","🧠","Mind map","mind map mindmap diagram overview"],["sketches","✏️","Sketch notes","sketch notes doodle cheat sheet visual notes"],
  ["flashcards","🃏","Flashcards","flashcards flash cards quiz study memory"],["comics","💬","Comics","comic comics story educational"]].forEach(([h,e,t,k])=>INDEX.push({g:"🎓 Learn",e,t,s:"Learn",h,k}));
+INDEX.push({g:"🌊 Near Mumbai",e:"🌊",t:"Weekend from Mumbai",s:GW.length+" getaways with plans and food",h:"mumbai",k:"mumbai weekend getaway near mumbai short trip"});
+GW.forEach(g=>{INDEX.push({g:"🌊 Near Mumbai",e:g.e,t:g.n,s:g.tm+" from Mumbai · "+g.tl,h:"getaway-"+g.id,k:(g.n+" "+g.tl+" "+g.cat+" weekend mumbai "+g.see.map(x=>x[1]).join(" ")).toLowerCase()});
+  g.eat.forEach(e=>INDEX.push({g:"🍽️ Where to eat",e:"🍽️",t:e[0],s:g.n+" · "+e[2],h:"getaway-"+g.id,k:(e[0]+" "+e[1]+" "+e[2]+" "+g.n+" restaurant food eat").toLowerCase()}))});
 SK.forEach(n=>INDEX.push({g:"✏️ Sketch notes",e:n.e,t:n.t,s:n.s,h:"sketch-"+n.id,k:(n.t+" "+n.s+" sketch note").toLowerCase()}));
 DECKS.forEach(d=>INDEX.push({g:"🃏 Flashcards",e:d.e,t:d.t,s:"Flashcard deck",h:"deck-"+d.id,k:(d.t+" flashcards deck quiz").toLowerCase()}));
 COMICS.forEach(c=>INDEX.push({g:"💬 Comics",e:c.e,t:c.t,s:c.lesson,h:"comic-"+c.id,k:(c.t+" "+c.lesson+" comic").toLowerCase()}));

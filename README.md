@@ -1,10 +1,11 @@
-# 🧭 Yatra Trip Planner — Android app (v4.0)
+# 🧭 Yatra Trip Planner — Android app (v5.0)
 
 Offline travel planner: 36 Indian states & UTs, 35 countries on 5 continents,
 trip-type filters, ready-made day-by-day trips, festival calendar, getting-there info,
 budget calculator, packing list, 2027 long-weekend planner, permits guide,
 safety helplines, map and booking links, an editable, shareable day plan, and a Learn
-tab with a mind map, sketch notes, flashcards and educational comics.
+tab with a mind map, sketch notes, flashcards and educational comics, and a
+Weekend from Mumbai guide (10 getaways with hour-by-hour plans and where to eat).
 The whole app lives in `app/src/main/assets/index.html`, shown in a WebView.
 Fonts are bundled in `app/src/main/assets/fonts` so it looks right with no internet.
 
