@@ -265,6 +265,10 @@ a.tag{text-decoration:none;color:inherit}
 .notef{display:flex;flex-direction:column;gap:4px;padding-top:6px}
 .notef textarea,.shareout{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.92rem;resize:vertical;min-width:0}
 input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
+/* ===== Plans by length ===== */
+.optday{border-style:dashed}
+.optb{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--surface2);color:var(--muted);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.slots li.nolab{grid-template-columns:1fr}
 /* ===== Near Mumbai ===== */
 .gwbanner{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--sky);color:var(--bg);border-radius:18px;padding:14px 16px;text-decoration:none}
 .gwbanner .e{font-size:2rem}.gwbanner b{display:block;font-family:var(--f-display);font-size:1.15rem}.gwbanner span span{font-size:.82rem;opacity:.9}.gwbanner .go{font-size:1.4rem}
@@ -1276,6 +1280,7 @@ V.state=id=>{
     <section class="section"><div class="sec-h"><h2>📍 Places to visit</h2><span class="muted small">⭐ to save</span></div>
       ${s[10].map((c,i)=>cityTicket(c,"in:"+s[0]+":"+i,s[1])).join("")}
     </section>
+    ${lenSection("s",s[0])}
     ${relatedTrips("state-"+s[0])}
     ${s[0]==="mh"?`<section class="section"><div class="sec-h"><h2>🌊 Weekend trips from Mumbai</h2><a href="#mumbai">All ${GW.length}</a></div><div class="hscroll">${GW.map(gwCard).join("")}</div></section>`:""}
     <section class="section"><div class="sec-h"><h2>🆘 Safety & helplines</h2></div>${safetyIndia(s)}</section>
@@ -1321,6 +1326,7 @@ V.country=id=>{
     <section class="section"><div class="sec-h"><h2>📍 Top cities</h2><span class="muted small">⭐ to save</span></div>
       ${c[6].map((x,i)=>cityTicket(x,"w:"+c[0]+":"+i,c[1])).join("")}
     </section>
+    ${lenSection("c",c[0])}
     ${relatedTrips("country-"+c[0])}
     <section class="section"><div class="sec-h"><h2>🆘 Emergency contacts</h2></div>${safetyWorld(c)}</section>
     <section class="section"><div class="sec-h"><h2>🔗 Book & explore</h2></div>${linksWorld(c)}</section>
@@ -1531,7 +1537,7 @@ V.trips=()=>{
     <div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="Where">
       <button role="radio" aria-checked="${tripsTab==="india"}" class="${tripsTab==="india"?"on":""}" data-tripstab="india">🇮🇳 India</button>
       <button role="radio" aria-checked="${tripsTab==="world"}" class="${tripsTab==="world"?"on":""}" data-tripstab="world">🌍 Abroad</button></div>
-    <p class="muted small" style="margin:0">Day-by-day plans you can copy into My Trip with one tap. ☀️ marks trips that are in season now.</p>
+    <p class="muted small" style="margin:0">Day-by-day plans you can copy into My Trip with one tap. Each also comes in 2–3, 4–5 and 6–7 day versions. ☀️ marks trips that are in season now.</p>
     <div class="list">${list.map(it=>row("trip-"+it.id,it.e,it.title+(inSeason(it.best,m)?" ☀️":""),itinDays(it)+" days · "+it.sub)).join("")}</div>
   </section></div>`};
 };
@@ -1555,10 +1561,11 @@ V.trip=id=>{
         <a class="ghost" href="#budget" data-dest="${refs[0].dest}" data-days="${itinDays(it)}">💰 Estimate cost</a>
       </div>
     </section>
-    <section class="section"><div class="sec-h"><h2>📋 Day by day</h2></div>
+    <section class="section"><div class="sec-h"><h2>📋 Classic plan · ${itinDays(it)} days</h2></div>
       <ol class="timeline">${it.plan.map((p,i)=>{const r=refs[i];return `<li><span class="dn"><small>Day</small><b>${i+1}</b></span>
         <span class="dt"><a href="#${r.href}">${r.city[1]} ${esc(r.city[0])}</a> <span class="muted small">· ${r.e} ${esc(r.place)}</span><p>${esc(p[1])}</p></span></li>`}).join("")}</ol>
     </section>
+    ${lenSection("t",it.id)}
     <p class="note">${abroad?"Check visa rules and book flights 6–10 weeks ahead.":"Book trains up to 60 days ahead on IRCTC; hotels fill fast in peak season."} Travel times are approximate.</p>
   </div>`};
 };
@@ -1827,8 +1834,9 @@ V.getaway=id=>{
     </section>
     <section class="section"><div class="sec-h"><h2>🚆 Getting there</h2></div>
       <div class="card reach">${g.reach.map(r=>`<div class="line"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div></section>
-    <section class="section"><div class="sec-h"><h2>🗓️ Hour-by-hour plan</h2></div>
+    <section class="section"><div class="sec-h"><h2>🗓️ Weekend plan · hour by hour</h2></div>
       ${g.plan.map(d=>`<div class="card dayplan"><h3>${esc(d[0])}</h3><ol class="slots">${d[1].map(s=>`<li><span class="when2">${esc(s[0])}</span><span>${esc(s[1])}</span></li>`).join("")}</ol></div>`).join("")}</section>
+    ${lenSection("g",g.id)}
     <section class="section"><div class="sec-h"><h2>🍽️ Where to eat</h2><span class="muted small">${g.eat.length} picks</span></div>
       ${g.eat.map(e=>`<article class="eat"><div class="eat-h"><b>${esc(e[0])}</b><span class="price">${e[3]}</span></div>
         <div class="small muted">📍 ${esc(e[1])}</div><div class="small">😋 ${esc(e[2])}</div>
@@ -1844,6 +1852,128 @@ V.getaway=id=>{
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-gwcat]");if(c){gwCat=c.dataset.gwcat;store.set("gwCat",gwCat);route();return}
   const s=e.target.closest("[data-gwshare]");if(s){const g=GW.find(x=>x.id===s.dataset.gwshare);if(g)shareText(gwText(g))}
+});
+
+/* ===================== PLANS BY TRIP LENGTH ===================== */
+const LENS=[[3,"2–3 days"],[5,"4–5 days"],[7,"6–7 days"]];
+let tripLen=store.get("tripLen",5);if(![3,5,7].includes(tripLen))tripLen=5;
+let lenCtx=null,lenCur=null;
+/* neighbouring states used to fill longer trips in small states */
+const NEAR={jk:["ladakh","hp"],ladakh:["jk","hp"],hp:["pb","uk","ch"],pb:["ch","hp"],ch:["pb","hp"],hr:["dl","ch"],dl:["up","rj","hr"],uk:["up","hp"],up:["dl","uk"],rj:["gj","dl"],
+ gj:["rj","dd"],mh:["ga","gj"],ga:["ka","mh"],dd:["gj","mh"],mp:["up","rj"],cg:["od","mp"],br:["jh","up"],jh:["wb","br"],wb:["sk","od"],od:["wb","cg"],an:[],sk:["wb"],
+ as:["ml","ar"],ml:["as"],ar:["as"],nl:["as","mn"],mn:["nl","mz"],mz:["tr","mn"],tr:["as","mz"],ap:["ts","tn"],ts:["ap","ka"],ka:["ga","kl"],kl:["tn","ka"],tn:["py","kl"],py:["tn"],ld:["kl"]};
+/* one city spread over n days, using its sights, tip and the state's food */
+const andJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const dayRank=t=>/sunrise|morning|dawn/i.test(t)?0:/sunset|night|aarti|show|evening|dinner|lit /i.test(t)?2:1;
+function cityDays(c,n,food,where,abroad){
+  const sg=c[3].split("|"),out=[],base=Math.floor(sg.length/n),extra=sg.length%n;let at=0;
+  for(let d=0;d<n;d++){
+    const k=base+(d<extra?1:0),ch=sg.slice(at,at+k).sort((x,y)=>dayRank(x)-dayRank(y)),sl=[];at+=k;
+    if(d===0){sl.push(["Arrive",`Reach ${c[0]}${c[2]?` (nearest airport ${c[2]})`:""} and check in.`]);
+      if(ch.length===1)sl.push([dayRank(ch[0])===2?"Evening":"Afternoon",ch[0]]);
+      else if(ch.length){sl.push(["Afternoon",andJoin(ch.slice(0,-1))]);sl.push(["Evening",ch[ch.length-1]])}}
+    else if(!ch.length){sl.push(["Morning",abroad?"Free day: a day trip nearby, a food walk, or simply rest.":"Slow day: revisit a favourite spot, or take a village walk or cooking class."]);sl.push(["Afternoon","Local markets and souvenir shopping."])}
+    else{const L=ch.length===1?[dayRank(ch[0])===0?"Morning":dayRank(ch[0])===2?"Evening":"Morning"]:ch.length===2?["Morning","Afternoon"]:["Morning","Afternoon","Evening"];
+      if(ch.length===2&&dayRank(ch[1])===2)L[1]="Evening";
+      ch.slice(0,3).forEach((x,i)=>sl.push([L[i],i===2&&ch.length>3?andJoin(ch.slice(2)):x]));
+      if(ch.length===1&&L[0]==="Morning")sl.push(["Afternoon","Local markets and street food."])}
+    if(!sl.some(s=>s[0]==="Evening"))sl.push(["Evening",food?`Dinner: try ${food.split(" · ").slice(d%2,d%2+2).join(" or ")}.`:"Relaxed dinner and a stroll nearby."]);
+    if(d===0&&c[4])sl.push(["💡 Tip",c[4]]);
+    out.push({title:`${c[1]} ${c[0]}`,sub:where,slots:sl});
+  }
+  return out;
+}
+/* cand: [{c, key, where, food}] in route order */
+function placePlan(cand,hi){
+  const maxC={3:2,5:3,7:5}[hi],pick=cand.slice(0,Math.min(cand.length,maxC)),cap=pick.length===1?hi:pick.length<=2?Math.ceil(hi/pick.length)+1:3;
+  const alloc=pick.map(()=>1);let left=hi-pick.length;
+  while(left>0){let best=-1,sc=-1;pick.forEach((p,j)=>{const s=p.c[3].split("|").length/(alloc[j]+1)+(j===0?.4:0);if(alloc[j]<cap&&s>sc){sc=s;best=j}});
+    if(best<0)best=0;alloc[best]++;left--}
+  const days=[];pick.forEach((p,j)=>cityDays(p.c,alloc[j],p.food,p.where,p.key.startsWith("w:")).forEach(d=>days.push({...d,key:p.key})));return days;
+}
+function statePlan(id,hi){
+  const s=stateById(id),own=s[10].map((c,i)=>({c,key:"in:"+id+":"+i,where:s[2]+" "+s[1],food:s[9]}));
+  const maxC={3:2,5:3,7:5}[hi];let cand=own;
+  if(own.length<maxC&&hi>3)(NEAR[id]||[]).forEach(nid=>{const n=stateById(nid);n[10].slice(0,2).forEach(c=>{const i=n[10].indexOf(c);cand.push({c,key:"in:"+nid+":"+i,where:n[2]+" "+n[1]+" (nearby)",food:n[9]})})});
+  return placePlan(cand,hi);
+}
+const CNEAR={sg:["th","id"],mv:["lk"],lk:["mv"],np:["bt"],bt:["np"],mu:["sc"],sc:["mu"],fj:["nz"],nz:["au"],au:["nz"],nl:["de","fr"],de:["nl","ch2"],fr:["ch2","it"],ch2:["it","fr"],
+ it:["ch2","fr"],es:["fr"],gr:["tr2"],tr2:["gr"],uk2:["fr","nl"],ke:["tz"],tz:["ke"],ma:["es"],us:["ca"],ca:["us"],mx:["us"],br2:["ar2"],ar2:["br2"],th:["vn"],vn:["th"],id:["sg"],ae:[],jp:[],eg:[],za:[],pe:[]};
+function countryPlan(id,hi){const f=findCountry(id),cand=f.c[6].map((c,i)=>({c,key:"w:"+id+":"+i,where:f.c[2]+" "+f.c[1],food:null})),maxC={3:2,5:3,7:5}[hi];
+  if(cand.length<maxC&&hi>3)(CNEAR[id]||[]).forEach(nid=>{const n=findCountry(nid);n.c[6].slice(0,2).forEach((c,i)=>cand.push({c,key:"w:"+nid+":"+i,where:n.c[2]+" "+n.c[1]+" (add-on country; check its visa)",food:null}))});
+  return placePlan(cand,hi)}
+/* ready-made itinerary squeezed or stretched to hi days */
+function itinLenPlan(it,hi){
+  const stops=[];it.plan.forEach(p=>{const l=stops[stops.length-1];if(l&&l.ref===p[0])l.txt.push(p[1]);else stops.push({ref:p[0],txt:[p[1]]})});
+  const total=it.plan.length,mk=(r,txts)=>({title:`${r.city[1]} ${r.city[0]}`,sub:`${r.e} ${r.place}`,slots:txts.map(t=>["",t]),key:r.key});
+  let days=[];
+  if(hi<total){
+    const use=stops.slice(0,Math.min(stops.length,hi)),alloc=use.map(()=>1);let left=hi-use.length;
+    while(left>0){let best=0,sc=-1;use.forEach((s,j)=>{const v=s.txt.length/alloc[j];if(alloc[j]<s.txt.length&&v>sc){sc=v;best=j}});alloc[best]++;left--}
+    use.forEach((s,j)=>{const r=refInfo(s.ref),per=Math.ceil(s.txt.length/alloc[j]);for(let d=0;d<alloc[j];d++){const t=s.txt.slice(d*per,(d+1)*per);if(t.length)days.push(mk(r,t))}});
+    while(days.length<hi){const r=refInfo(use[use.length-1].ref);days.push({...mk(r,["Free morning, then local markets and food."])})}
+    if(stops.length>use.length){const skipped=stops.slice(use.length).map(s=>refInfo(s.ref).city[0]);days[days.length-1].slots.push(["Note","Shorter version: skips "+[...new Set(skipped)].join(", ")+"."])}
+  }else{
+    days=stops.flatMap(s=>{const r=refInfo(s.ref);return s.txt.map(t=>mk(r,[t]))});
+    let extra=hi-total;const used=new Set(it.plan.map(p=>refInfo(p[0]).key));
+    const[k,id]=stops[stops.length-1].ref.split(":");
+    const list=k==="s"?stateById(id)[10].map((c,i)=>({c,key:"in:"+id+":"+i,where:stateById(id)[2]+" "+stateById(id)[1]+" · extra stop",food:stateById(id)[9]}))
+      :findCountry(id).c[6].map((c,i)=>({c,key:"w:"+id+":"+i,where:findCountry(id).c[2]+" "+findCountry(id).c[1]+" · extra stop",food:null}));
+    (k==="s"?NEAR:CNEAR)[id]&&(k==="s"?NEAR:CNEAR)[id].forEach(nid=>{if(k==="s"){const n=stateById(nid);n[10].slice(0,2).forEach(c=>list.push({c,key:"in:"+nid+":"+n[10].indexOf(c),where:n[2]+" "+n[1]+" · extra stop nearby",food:n[9]}))}
+      else{const n=findCountry(nid);n.c[6].slice(0,2).forEach((c,i)=>list.push({c,key:"w:"+nid+":"+i,where:n.c[2]+" "+n.c[1]+" · add-on country; check its visa",food:null}))}});
+    for(const x of list){if(extra<=0)break;if(used.has(x.key))continue;used.add(x.key);days.push({...cityDays(x.c,1,x.food,x.where,k==="c")[0],key:x.key});extra--}
+    while(extra>0){const l=days[days.length-1];days.push({title:l.title,sub:l.sub,key:l.key,slots:[["","Buffer day: rest, shop, or revisit a favourite before heading home."]]});extra--}
+  }
+  return days;
+}
+/* Mumbai getaways chained with nearby ones for longer trips */
+const GW_CHAIN={alibaug:["alibaug","kashid-murud","mahabaleshwar"],"kashid-murud":["kashid-murud","alibaug","mahabaleshwar"],lonavala:["lonavala","matheran","karjat","mahabaleshwar"],
+ matheran:["matheran","karjat","lonavala","mahabaleshwar"],karjat:["karjat","matheran","lonavala","mahabaleshwar"],igatpuri:["igatpuri","bhandardara","nashik"],
+ bhandardara:["bhandardara","igatpuri","nashik"],nashik:["nashik","igatpuri","bhandardara"],mahabaleshwar:["mahabaleshwar","lonavala","karjat"],"dahanu-bordi":["dahanu-bordi","igatpuri","nashik"]};
+const GW_HOP={"alibaug>kashid-murud":"1.5 h","kashid-murud>alibaug":"1.5 h","kashid-murud>mahabaleshwar":"4 h","alibaug>mahabaleshwar":"4.5 h","lonavala>matheran":"1.5 h","matheran>karjat":"45 min",
+ "karjat>matheran":"45 min","matheran>lonavala":"1.5 h","lonavala>karjat":"1 h","karjat>lonavala":"1 h","karjat>mahabaleshwar":"4 h","lonavala>mahabaleshwar":"3.5 h","mahabaleshwar>lonavala":"3.5 h",
+ "igatpuri>bhandardara":"1.5 h","bhandardara>igatpuri":"1.5 h","bhandardara>nashik":"2 h","nashik>bhandardara":"2 h","igatpuri>nashik":"1 h","nashik>igatpuri":"1 h","dahanu-bordi>igatpuri":"3.5 h"};
+const RET=/^(Head back to Mumbai|Train or drive back to Mumbai|Train back to Mumbai|Head back|Fly out)\.?$/i;
+function gwLenPlan(g,hi){
+  const chain=(GW_CHAIN[g.id]||[g.id]).map(id=>GW.find(x=>x.id===id)),days=[];
+  chain.forEach((x,ci)=>x.plan.forEach((d,di)=>{
+    let sl=d[1].map(s=>[s[0],s[1]]);
+    if(ci>0&&di===0){sl=sl.filter(s=>!/^Catch an early ferry/.test(s[1])).map(s=>[s[0],s[1].replace(/^(Leave early[^.]*\.|Train to [^.]*\.|Drive or take the train[^.]*\.)\s*/,"")]).filter(s=>s[1]);
+      sl.unshift(["Morning",`Travel from ${chain[ci-1].n} to ${x.n} (about ${GW_HOP[chain[ci-1].id+">"+x.id]||"a few hours"}).`])}
+    if(ci<chain.length-1&&di===x.plan.length-1)sl=sl.filter(s=>!RET.test(s[1])).map(s=>[s[0],s[1].replace(/,? ?(then the evening ferry home|before heading home|or head home|then the drive home|then drive back)\.$/i,".")]);
+    days.push({title:`${x.e} ${x.n}`,sub:d[0].replace(/^Day \d+ · /,""),slots:sl,gw:x})}));
+  const out=days.slice(0,hi);
+  while(out.length<hi){const l=out[out.length-1];out.push({title:l.title,sub:"Buffer day",slots:[["Morning","Slow morning at your stay."],["Afternoon","Revisit a favourite spot or shop for local treats."]],gw:l.gw})}
+  const last=out[out.length-1];if(!last.slots.some(s=>/back|home|drive home/i.test(s[1])))last.slots.push(["Later",`Head back to Mumbai (about ${last.gw.tm}).`]);
+  return out;
+}
+function lenDays(kind,id,hi){
+  if(kind==="s")return statePlan(id,hi);if(kind==="c")return countryPlan(id,hi);
+  if(kind==="t")return itinLenPlan(ITIN.find(x=>x.id===id),hi);return gwLenPlan(GW.find(x=>x.id===id),hi);
+}
+function lenName(kind,id){if(kind==="s")return stateById(id)[1];if(kind==="c")return findCountry(id).c[1];if(kind==="t")return ITIN.find(x=>x.id===id).title;return GW.find(x=>x.id===id).n}
+function lenSection(kind,id){
+  lenCtx=[kind,id];const hi=tripLen,days=lenDays(kind,id,hi),lbl=LENS.find(l=>l[0]===hi)[1];lenCur={name:lenName(kind,id),lbl,days};
+  const keyed=days.some(d=>d.key);
+  return `<section class="section" id="lenSec"><div class="sec-h"><h2>🗓️ Plans by trip length</h2></div>
+    <div class="seg" role="radiogroup" aria-label="Trip length">${LENS.map(([d,l])=>`<button role="radio" aria-checked="${d===hi}" class="${d===hi?"on":""}" data-tlen="${d}">${l}</button>`).join("")}</div>
+    <p class="note">${hi} days shown. The last day is optional: skip it for a ${hi-1}-day trip.${kind==="g"&&hi>3?" Longer trips add nearby getaways.":""}${kind==="s"&&days.some(d=>/nearby/.test(d.sub||""))?" Longer trips add places in neighbouring states.":""}</p>
+    ${days.map((d,i)=>`<div class="card dayplan${i===days.length-1?" optday":""}"><div class="sec-h"><h3>Day ${i+1} · ${esc(d.title)}</h3>${i===days.length-1?'<span class="optb">Optional</span>':""}</div>
+      ${d.sub?`<span class="small muted">${esc(d.sub)}</span>`:""}<ol class="slots">${d.slots.map(s=>`<li${s[0]?"":' class="nolab"'}>${s[0]?`<span class="when2">${esc(s[0])}</span>`:""}<span>${esc(s[1])}</span></li>`).join("")}</ol></div>`).join("")}
+    <div class="btnrow">${keyed?`<button class="fab" data-lenadd>⭐ Add ${lbl} plan to My Trip</button>`:""}<button class="${keyed?"ghost":"fab"}" data-lenshare>📤 Share this plan</button>
+      <a class="ghost" href="#budget" data-dest="${kind==="s"?"s:"+id:kind==="c"?"c:"+id:kind==="g"?"s:mh":refInfo(ITIN.find(x=>x.id===id).plan[0][0]).dest}" data-days="${hi}">💰 Cost</a></div>
+  </section>`;
+}
+function lenText(){let t=`🧭 ${lenCur.name}: ${lenCur.lbl} plan (Yatra)\n`;
+  lenCur.days.forEach((d,i)=>{t+=`\nDay ${i+1} · ${d.title}${d.sub?" ("+d.sub+")":""}${i===lenCur.days.length-1?" [optional]":""}\n`;d.slots.forEach(s=>t+=`• ${s[0]?s[0]+": ":""}${s[1]}\n`)});
+  return t+"\nEmergency: 112 · Tourist helpline: 1363";}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tlen]");
+  if(b&&lenCtx){tripLen=+b.dataset.tlen;store.set("tripLen",tripLen);const sec=$("#lenSec");if(sec){sec.outerHTML=lenSection(lenCtx[0],lenCtx[1])}return}
+  if(e.target.closest("[data-lenshare]")&&lenCur){shareText(lenText());return}
+  const a=e.target.closest("[data-lenadd]");
+  if(a&&lenCur){ensurePlan();const base=maxDay();let n=0;lenCur.days.forEach((d,i)=>{if(d.key&&!saved.includes(d.key)){saved.push(d.key);plan[d.key]=base+i+1;n++}});
+    store.set("saved",saved);compactPlan();toast(n?`⭐ Added ${n} place${n>1?"s":""} to My Trip`:"Already in My Trip");a.textContent="✅ In My Trip"}
 });
 
 /* ===================== LEARN ===================== */
