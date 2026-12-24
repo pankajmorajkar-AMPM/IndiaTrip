@@ -1,4 +1,4 @@
-# 🧭 Yatra Trip Planner — Android app (v6.0)
+# 🧭 Yatra Trip Planner — Android app (v7.0)
 
 Offline travel planner: 36 Indian states & UTs, 35 countries on 5 continents,
 trip-type filters, ready-made day-by-day trips, festival calendar, getting-there info,
